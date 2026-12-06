@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmuration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an illustrated poster, quiet and atmospheric; the picture speaks first.
+   IDEA: thousands of starlings in 3D, each watching its seven nearest neighbours; a falcon makes the flock fold.
+   PICTURE: full-bleed dusk over a reedbed, the flock a near-black ink that thickens and thins as it banks.
+   COLOUR and TYPE: apricot to dusty rose to slate-violet sky, near-black silhouettes; Fraunces italic title, Inter for controls.
+   LAYOUT: title top-left, collapsible translucent panel bottom-left above the reeds, full-width drawer under 600px. */
+:root{color-scheme:dark;--ink:#fbeee6;--panel:rgba(30,22,36,.58);--line:rgba(255,236,224,.16);--accent:#f2b48a}
+*{box-sizing:border-box}
+html,body{margin:0;background:#2f2d48;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.stage{position:relative;height:100vh;height:100svh;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.title{position:absolute;top:clamp(20px,4vw,44px);left:clamp(20px,4vw,48px);pointer-events:none;max-width:min(560px,80vw);text-shadow:0 1px 18px rgba(40,28,52,.45)}
+.title h1{margin:0;font-family:Fraunces,"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.05;color:var(--ink)}
+.title p{margin:.5em 0 0;font-size:16px;line-height:1.4;color:var(--ink);opacity:.86}
+#play-overlay{pointer-events:auto;margin-top:16px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,236,224,.5);background:rgba(30,22,36,.55);color:var(--ink);font:500 16px/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
+#play-overlay[hidden]{display:none}
+.dock{position:absolute;left:clamp(12px,3vw,32px);bottom:max(16px,19svh);width:300px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(16,10,20,.35)}
+#panel-toggle{width:100%;min-height:44px;padding:0 16px;background:none;border:0;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-radius:14px}
+#panel-toggle::after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+#panel-toggle[aria-expanded="false"]::after{transform:rotate(-135deg) translateY(-2px)}
+#controls{padding:0 14px 14px}
+#controls[hidden]{display:none}
+.row{display:grid;grid-template-columns:84px 1fr 38px;align-items:center;gap:8px;min-height:44px}
+.row label{font-size:14px;opacity:.9}
+.row output{font-size:13px;text-align:right;opacity:.75;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;font-size:16px;accent-color:var(--accent);background:none;cursor:pointer}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.buttons button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,236,224,.07);color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.buttons button:hover,#play-overlay:hover{background:rgba(255,236,224,.16)}
+.buttons button[aria-pressed="true"]{background:rgba(242,180,138,.22);border-color:rgba(242,180,138,.55)}
+button:focus-visible,input:focus-visible{outline:2px solid #ffd9b8;outline-offset:2px}
+#debug{position:absolute;right:10px;top:10px;font:12px/1.3 Inter,system-ui,sans-serif;opacity:.8}
+@media (max-width:599px),(max-height:499px){.dock{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-bottom:0}.row{grid-template-columns:96px 1fr 40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <canvas id="sky" aria-label="Animated flock of starlings over a reedbed at dusk"></canvas>
+  <header class="title">
+    <h1>Murmuration</h1>
+    <p>Starlings at dusk. Move your cursor to be the falcon.</p>
+    <button id="play-overlay" type="button" hidden>Play</button>
+  </header>
+  <aside class="dock" aria-label="Simulation controls">
+    <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="controls">Controls</button>
+    <div id="controls">
+      <div class="row"><label for="birds">Birds</label><input id="birds" type="range" min="500" max="8000" step="100" value="4000"><output id="birds-out" for="birds">4000</output></div>
+      <div class="row"><label for="cohesion">Cohesion</label><input id="cohesion" type="range" min="0" max="2" step="0.05" value="1"><output id="cohesion-out" for="cohesion">1.00</output></div>
+      <div class="row"><label for="alignment">Alignment</label><input id="alignment" type="range" min="0" max="2" step="0.05" value="1"><output id="alignment-out" for="alignment">1.00</output></div>
+      <div class="row"><label for="separation">Separation</label><input id="separation" type="range" min="0" max="2" step="0.05" value="1"><output id="separation-out" for="separation">1.00</output></div>
+      <div class="row"><label for="speed">Speed</label><input id="speed" type="range" min="0.25" max="2" step="0.05" value="1"><output id="speed-out" for="speed">1.00</output></div>
+      <div class="buttons">
+        <button id="falcon" type="button" aria-pressed="true">Falcon on</button>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="scatter" type="button">Scatter</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </div>
+  </aside>
+  <div id="debug" hidden></div>
+</main>
+<script>
+{
+  const MAX = 8000, K = 7, CAP = 96, NB = 10, D = 150, HEAD = 1 << 18;
+  const PANIC_R = 14;
+  const $ = id => document.getElementById(id);
+  const canvas = $('sky');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const bgLayer = document.createElement('canvas');
+  const fgLayer = document.createElement('canvas');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = matchMedia('(max-width: 599px), (max-height: 499px)').matches;   // phones in either orientation get the bottom drawer
+  const debugEl = $('debug');
+  const debugOn = location.hash === '#debug';
+
+  // Flock state: every buffer allocated once at MAX; the slider only changes n.
+  const pos = new Float32Array(MAX * 3), vel = new Float32Array(MAX * 3);
+  const panic = new Float32Array(MAX), panicNext = new Float32Array(MAX), phase = new Float32Array(MAX);
+  const nbr = new Int32Array(MAX * K), nbrCount = new Uint8Array(MAX);
+  const head = new Int32Array(HEAD), next = new Int32Array(MAX);
+  const bestD = new Float32Array(K), bestI = new Int32Array(K);
+  const sx = new Float32Array(MAX), sy = new Float32Array(MAX), ss = new Float32Array(MAX);
+  const bucketOf = new Uint8Array(MAX), order = new Int32Array(MAX), bucketStart = new Int32Array(NB + 1);
+  // 3x3x3 offsets in symmetric shells (centre, 6 faces, 12 edges, 8 corners) so no direction is favoured.
+  const OFFS = [];
+  for (let sh = 0; sh < 4; sh++) for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+    if (dx * dx + dy * dy + dz * dz === sh) OFFS.push([dx, dy, dz]);
+  const SHELL_END = [1, 7, 19, 27];
+
+  // Tuning: s separation radius, c/a/g local cohesion/alignment/whole-flock cohesion, r0/r1 roost pull (most/informed birds),
+  // k roost spring, w/la backstop gain/lookahead, lev level-flight damping, v cruise speed, cg speed hold, ty/tz/fr roost path.
+  const TU = { s: 1.4, c: 4, a: 2.2, g: 0.08, r0: 3, r1: 10, k: 0.06, vy: 1, w: 5, la: 1.5, lev: 0.2, v: 12, cg: 2, ty: 1, tz: 25, zb: 40, fr: 2 };
+  const params = { n: 4000, coh: 1, ali: 1, sep: 1, speed: 1, falcon: true, paused: false };
+  // Safe sky box in pixels relative to the projection centre (pxL..pxR, pyB..pyT, y up) and the roost path inside it.
+  let W = 0, H = 0, dpr = 1, f = 1, unit = 1, cxp = 0, cyp = 0, pxL = -1, pxR = 1, pyT = 1, pyB = -1, tcx = 0, tcy = 0, tax = 10, tay = 5;
+  let simT = 0, frameNo = 0, nbrEvery = 1, stepEma = 0, frameEma = 16, cs = 2.5, gx = 1, gy = 1, gz = 1, ox = 0, oy = 0, oz = 0;
+  const roost = [0, 4, 0], cent = [0, 4, 0];
+  const falconP = [-120, 18, 0], falconV = [20, 0, 0];
+  let autoTarget = null, autoN = 0;
+  const pointer = { active: false, x: 0, y: 0, lastSim: -99 };
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function seeded(seed) {
+    return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  function resetFlock() {
+    const heading = rnd(0, Math.PI * 2);
+    for (let i = 0; i < params.n; i++) {
+      let ex, ey, ez;
+      do { ex = rnd(-1, 1); ey = rnd(-1, 1); ez = rnd(-1, 1); } while (ex * ex + ey * ey + ez * ez > 1);
+      const o = i * 3;
+      pos[o] = roost[0] + ex * 26; pos[o + 1] = roost[1] + ey * 6; pos[o + 2] = roost[2] + ez * 16;
+      const a = heading + rnd(-0.5, 0.5);
+      vel[o] = Math.cos(a) * TU.v; vel[o + 1] = rnd(-1, 1); vel[o + 2] = Math.sin(a) * TU.v;
+      panic[i] = 0; phase[i] = rnd(0, 6.283);
+    }
+    frameNo = 0;
+  }
+
+  function setCount(n) {
+    for (let i = params.n; i < n; i++) {   // new birds copy an existing bird so nothing pops in
+      const j = (Math.random() * params.n) | 0, o = i * 3, p = j * 3;
+      for (let k = 0; k < 3; k++) { pos[o + k] = pos[p + k] + rnd(-1.5, 1.5); vel[o + k] = vel[p + k] + rnd(-1, 1); }
+      panic[i] = panic[j]; phase[i] = rnd(0, 6.283);
+    }
+    params.n = n; frameNo = 0;
+  }
+
+  // Uniform grid (linked lists in typed arrays) sized to the flock's bounding box every rebuild: nothing is clamped.
+  // The cell size follows the flock's density so a 3x3x3 block almost always holds a bird's 7 nearest.
+  function buildGrid() {
+    const n = params.n;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let o = 0; o < n * 3; o += 3) {
+      const x = pos[o], y = pos[o + 1], z = pos[o + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    while (((x1 - x0) / cs + 2) * ((y1 - y0) / cs + 2) * ((z1 - z0) / cs + 2) > HEAD) cs *= 1.25;
+    ox = x0 - Math.random() * cs; oy = y0 - Math.random() * cs; oz = z0 - Math.random() * cs;
+    gx = ((x1 - ox) / cs | 0) + 1; gy = ((y1 - oy) / cs | 0) + 1; gz = ((z1 - oz) / cs | 0) + 1;
+    head.fill(-1, 0, gx * gy * gz);
+    for (let i = 0; i < n; i++) {
+      const o = i * 3, c = ((((pos[o + 2] - oz) / cs | 0) * gy) + ((pos[o + 1] - oy) / cs | 0)) * gx + ((pos[o] - ox) / cs | 0);
+      next[i] = head[c]; head[c] = i;
+    }
+  }
+
+  // Topological rule: the 7 nearest, scanning shells nearest-first and stopping only between shells, once
+  // no unscanned cell can hold anything closer (or, in very dense spots, once CAP candidates are seen).
+  function findNeighbours() {
+    let d7 = 0, d7n = 0;
+    for (let i = 0; i < params.n; i++) {
+      const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2];
+      const fx = (x - ox) / cs, fy = (y - oy) / cs, fz = (z - oz) / cs, cx = fx | 0, cy = fy | 0, cz = fz | 0;
+      let a = Math.min(fx - cx, 1 + cx - fx), b = Math.min(fy - cy, 1 + cy - fy), c = Math.min(fz - cz, 1 + cz - fz), t;
+      if (a > b) { t = a; a = b; b = t; } if (b > c) { t = b; b = c; c = t; } if (a > b) { t = a; a = b; b = t; }
+      const a2 = a * a * cs * cs, b2 = b * b * cs * cs, c2 = c * c * cs * cs;   // squared distance to the nearest unscanned shell
+      let k = 0, checked = 0;
+      for (let sh = 0, q = 0; sh < 4; sh++) {
+        for (; q < SHELL_END[sh]; q++) {
+          const ax = cx + OFFS[q][0], ay = cy + OFFS[q][1], az = cz + OFFS[q][2];
+          if (ax < 0 || ay < 0 || az < 0 || ax >= gx || ay >= gy || az >= gz) continue;
+          for (let j = head[(az * gy + ay) * gx + ax]; j !== -1; j = next[j]) {
+          if (j === i) continue;
+          checked++;
+          const p = j * 3, dx = pos[p] - x, dy = pos[p + 1] - y, dz = pos[p + 2] - z, d2 = dx * dx + dy * dy + dz * dz;
+          let m;
+          if (k < K) m = k++; else if (d2 < bestD[K - 1]) m = K - 1; else continue;
+          while (m > 0 && bestD[m - 1] > d2) { bestD[m] = bestD[m - 1]; bestI[m] = bestI[m - 1]; m--; }
+          bestD[m] = d2; bestI[m] = j;
+          }
+        }
+        if (k === K && (checked >= CAP || bestD[K - 1] <= (sh === 0 ? a2 : sh === 1 ? a2 + b2 : a2 + b2 + c2))) break;
+      }
+      nbrCount[i] = k;
+      for (let m = 0; m < k; m++) nbr[i * K + m] = bestI[m];
+      if (k === K) { d7 += Math.sqrt(bestD[K - 1]); d7n++; }
+    }
+    if (d7n) cs = Math.min(12, Math.max(0.8, 1.2 * d7 / d7n));   // next rebuild's cell size
+  }
+
+  function updateFalcon(dt) {
+    let dx, dy, dz, sp, turn;
+    if (pointer.active && simT - pointer.lastSim < 3) {
+      const s = f / (cent[2] + D);   // pointer mapped onto the flock's depth plane so it can actually reach birds
+      dx = (pointer.x - cxp) / s - falconP[0]; dy = -(pointer.y - cyp) / s - falconP[1]; dz = cent[2] - falconP[2];
+      const d = Math.hypot(dx, dy, dz) || 1; sp = Math.min(46, d * 4); turn = 6; autoTarget = null;
+      dx /= d; dy /= d; dz /= d;
+    } else {
+      let tx, ty, tz;
+      if (simT - pointer.lastSim < 3 || simT < 3) { tx = pxR / unit + 30; ty = roost[1] + 22; tz = cent[2]; }
+      else {
+        if (!autoTarget || Math.hypot(autoTarget[0] - falconP[0], autoTarget[1] - falconP[1], autoTarget[2] - falconP[2]) < 6) {
+          let ax = cent[0] - falconP[0], ay = cent[1] - falconP[1], az = cent[2] - falconP[2];
+          const d = Math.hypot(ax, ay, az) || 1, reach = 45, side = Math.random() < 0.5 ? -1 : 1;
+          // Alternate a pass through the flock with a long climb away, so the flock has time to re-form between attacks.
+          autoTarget = (autoN++ & 1) ? [cent[0] + side * 110, cent[1] + 45, cent[2] + rnd(-20, 20)]
+            : [cent[0] + ax / d * reach + rnd(-8, 8), Math.max(pyB / unit + 8, cent[1] + ay / d * reach * 0.5 + rnd(-6, 6)), cent[2] + az / d * reach * 0.4 + rnd(-10, 10)];
+        }
+        [tx, ty, tz] = autoTarget;
+      }
+      dx = tx - falconP[0]; dy = ty - falconP[1]; dz = tz - falconP[2];
+      const d = Math.hypot(dx, dy, dz) || 1; dx /= d; dy /= d; dz /= d; sp = 34; turn = 1.7;
+    }
+    const k = Math.min(1, dt * turn);
+    falconV[0] += (dx * sp - falconV[0]) * k; falconV[1] += (dy * sp - falconV[1]) * k; falconV[2] += (dz * sp - falconV[2]) * k;
+    for (let a = 0; a < 3; a++) falconP[a] += falconV[a] * dt;
+  }
+
+  function step(dt) {
+    const n = params.n;
+    simT += dt;
+    const rt = simT * TU.fr; roost[0] = tcx + tax * Math.sin(rt * 0.083); roost[1] = tcy + tay * Math.sin(rt * 0.131 + 1.3); roost[2] = TU.tz * Math.sin(rt * 0.057);
+    let mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < n * 3; i += 3) { mx += pos[i]; my += pos[i + 1]; mz += pos[i + 2]; }
+    cent[0] = mx / n; cent[1] = my / n; cent[2] = mz / n;
+    if (frameNo++ % nbrEvery === 0) { buildGrid(); findNeighbours(); }
+    updateFalcon(dt);
+
+    // Panic spreads neighbour to neighbour (one hop per step), which drives the escape wave.
+    const decay = Math.exp(-dt * 0.9);
+    for (let i = 0; i < n; i++) {
+      const k = nbrCount[i]; let s = 0;
+      for (let m = 0; m < k; m++) s += panic[nbr[i * K + m]];
+      const spread = k ? (s / k) * 0.88 : 0, own = panic[i] * decay;
+      panicNext[i] = own > spread ? own : spread;
+    }
+
+    const SR = TU.s, kc = TU.c * params.coh, kg = TU.g * params.coh, ka = TU.a * params.ali, ks = 30 * params.sep;
+    const fx = falconP[0], fy = falconP[1], fz = falconP[2], R2 = PANIC_R * PANIC_R, useFalcon = params.falcon;
+    for (let i = 0; i < n; i++) {
+      const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2];
+      let vx = vel[o], vy = vel[o + 1], vz = vel[o + 2];
+      const p = panicNext[i];
+      let ax = 0, ay = 0, az = 0;
+      const k = nbrCount[i];
+      if (k) {
+        let cx = 0, cy = 0, cz = 0, avx = 0, avy = 0, avz = 0, sxx = 0, syy = 0, szz = 0;
+        for (let m = 0; m < k; m++) {
+          const j = nbr[i * K + m] * 3, dx = pos[j] - x, dy = pos[j + 1] - y, dz = pos[j + 2] - z;
+          cx += dx; cy += dy; cz += dz; avx += vel[j]; avy += vel[j + 1]; avz += vel[j + 2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < SR * SR) { const d = Math.sqrt(d2) + 1e-3, w = (SR - d) / (SR * d); sxx -= dx * w; syy -= dy * w; szz -= dz * w; }
+        }
+        const al = ka * (1 + 2.5 * p);
+        ax += cx / k * kc + (avx / k - vx) * al + sxx * ks;
+        ay += cy / k * kc + (avy / k - vy) * al + syy * ks;
+        az += cz / k * kc + (avz / k - vz) * al + szz * ks;
+      }
+      ax += (cent[0] - x) * kg; ay += (cent[1] - y) * kg; az += (cent[2] - z) * kg;   // very weak whole-flock cohesion
+      // Roost: a constant-strength pull toward a target drifting on a slow Lissajous path. It turns birds on a wide
+      // radius instead of springing them, so the flock chases, banks and folds. A quarter of the birds feel it more.
+      const tx = roost[0] - x, ty = roost[1] - y, tz = roost[2] - z, kr = (i & 3 ? TU.r0 : TU.r1) / (Math.sqrt(tx * tx + ty * ty + tz * tz) + 1) + TU.k;
+      ax += tx * kr; ay += ty * kr * TU.vy; az += tz * kr;
+      // Backstop: a depth-scaled copy of the safe sky box, so the flock stays in view at every aspect ratio.
+      // It acts on where the bird will be in ~1 s, so birds bank away before they reach the edge.
+      const qx = x + vx * TU.la, qy = y + vy * TU.la, qz = z + vz * TU.la, zs = (qz + D) / f, bl = pxL * zs, br = pxR * zs, bt = pyT * zs, bb = pyB * zs;
+      if (qx < bl) ax += (bl - qx) * TU.w; else if (qx > br) ax -= (qx - br) * TU.w;
+      if (qy > bt) ay -= (qy - bt) * TU.w; else if (qy < bb) ay += (bb - qy) * TU.w;
+      if (qz > TU.zb || qz < -TU.zb) az -= (qz - (qz > 0 ? TU.zb : -TU.zb)) * TU.w;
+      ay -= vy * TU.lev;   // starlings prefer level flight, which keeps the flock sheet-like
+      ax += rnd(-2, 2); ay += rnd(-1.5, 1.5); az += rnd(-2, 2);
+      if (useFalcon) {
+        const dx = x - fx, dy = y - fy, dz = z - fz, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < R2) { const d = Math.sqrt(d2) + 1e-3, t = 1 - d / PANIC_R; ax += dx / d * 80 * t; ay += dy / d * 50 * t; az += dz / d * 80 * t; panicNext[i] = 1; }
+      }
+      let s = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6;
+      const cruise = (TU.v - s) * TU.cg / s; ax += vx * cruise; ay += vy * cruise; az += vz * cruise;
+      vx += ax * dt; vy += ay * dt; vz += az * dt;
+      s = Math.sqrt(vx * vx + vy * vy + vz * vz);
+      const maxS = TU.v * 1.45 + 11 * panicNext[i], minS = TU.v * 0.62;
+      if (s < 1e-4) { vx = minS; vy = 0; vz = 0; }
+      else if (s > maxS) { const r = maxS / s; vx *= r; vy *= r; vz *= r; }
+      else if (s < minS) { const r = minS / s; vx *= r; vy *= r; vz *= r; }
+      vel[o] = vx; vel[o + 1] = vy; vel[o + 2] = vz;
+      pos[o] = x + vx * dt; pos[o + 1] = y + vy * dt; pos[o + 2] = z + vz * dt;
+    }
+    panic.set(panicNext.subarray(0, n));
+  }
+
+  // Scenery is painted once per resize into offscreen layers: sky behind the birds, reeds in front.
+  function paintScenery() {
+    for (const c of [bgLayer, fgLayer]) { c.width = canvas.width; c.height = canvas.height; }
+    const b = bgLayer.getContext('2d'), r = seeded(7);
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = b.createLinearGradient(0, 0, 0, H);
+    [[0, '#2c2a46'], [0.28, '#4a4262'], [0.5, '#866178'], [0.66, '#c08583'], [0.76, '#eaae8b'], [0.84, '#f7cfa0']].forEach(([s, c]) => g.addColorStop(s, c));
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    const sunX = W * 0.66, sunY = H * 0.8, glow = b.createRadialGradient(sunX, sunY, 0, sunX, sunY, Math.max(W, H) * 0.5);
+    glow.addColorStop(0, 'rgba(255,242,218,.6)'); glow.addColorStop(0.2, 'rgba(255,214,172,.22)'); glow.addColorStop(1, 'rgba(255,200,170,0)');
+    b.fillStyle = glow; b.fillRect(0, 0, W, H);
+    b.fillStyle = 'rgba(255,247,232,.85)'; b.beginPath(); b.arc(sunX, sunY, H * 0.03, 0, 7); b.fill();
+    for (let i = 0; i < 7; i++) {   // thin clouds lit from below
+      const cy = H * (0.22 + r() * 0.45), cx = r() * W, w = W * (0.15 + r() * 0.3), h = H * (0.004 + r() * 0.01);
+      b.fillStyle = `rgba(${cy > H * 0.5 ? '255,206,170' : '214,160,170'},${0.12 + r() * 0.14})`;
+      b.beginPath(); b.ellipse(cx, cy, w, h, 0, 0, 7); b.fill();
+    }
+    const trees = (base, amp, color) => {
+      b.fillStyle = color; b.fillRect(0, base, W, H - base); b.beginPath();
+      for (let x = -10; x < W + 10; x += 4 + r() * 10) {
+        const h = amp * (r() < 0.75 ? 0.35 + r() * 0.65 : 0.1), rad = Math.max(h * 0.75, 2 + r() * 3);
+        b.moveTo(x + rad, base - h + rad * 0.9); b.ellipse(x, base - h + rad * 0.9, rad, rad * 0.9, 0, 0, 7);
+      }
+      b.fill();
+    };
+    trees(H * 0.825, H * 0.04, '#2a1d2c');
+    trees(H * 0.848, H * 0.022, '#1a1220');
+    const water = b.createLinearGradient(0, H * 0.85, 0, H * 0.875);
+    water.addColorStop(0, '#e9b48f'); water.addColorStop(1, '#8b5e6c');
+    b.fillStyle = water; b.fillRect(0, H * 0.85, W, H * 0.025);
+    const fgc = fgLayer.getContext('2d');
+    fgc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fgc.fillStyle = '#110b13'; fgc.fillRect(0, H * 0.872, W, H);
+    fgc.fillStyle = 'rgba(240,180,150,.1)';
+    for (let i = 0; i < 14; i++) fgc.fillRect(r() * W, H * (0.9 + r() * 0.08), W * (0.04 + r() * 0.12), 1);
+    fgc.strokeStyle = '#110b13'; fgc.lineCap = 'round';
+    for (let i = 0, count = Math.ceil(W / 2.5); i < count; i++) {
+      const x = r() * W, top = H * (0.8 + r() * 0.07), lean = (r() - 0.4) * H * 0.03;
+      fgc.lineWidth = 0.8 + r() * 1.4; fgc.beginPath(); fgc.moveTo(x, H * 0.9);
+      fgc.quadraticCurveTo(x + lean * 0.3, (top + H * 0.9) / 2, x + lean, top); fgc.stroke();
+      if (r() < 0.22) { fgc.fillStyle = '#110b13'; fgc.beginPath(); fgc.ellipse(x + lean, top - 3, 1.6, 5, lean * 0.02, 0, 7); fgc.fill(); }
+    }
+  }
+
+  const bucketColor = [], bucketWidth = new Float32Array(NB);
+  for (let bkt = 0; bkt < NB; bkt++) {   // bucket 0 farthest: hazy violet-grey; last nearest: near-black
+    const t = bkt / (NB - 1), mix = (a, c) => Math.round(a + (c - a) * t);
+    bucketColor.push(`rgba(${mix(66, 12)},${mix(48, 8)},${mix(68, 14)},${(0.62 + 0.36 * t).toFixed(2)})`);
+  }
+
+  function drawFalcon() {
+    const s = f / Math.max(10, falconP[2] + D), X = cxp + falconP[0] * s, Y = cyp - falconP[1] * s;
+    const px = falconV[0], py = -falconV[1], m = Math.hypot(px, py) || 1, sp = Math.hypot(m, falconV[2]) || 1;
+    const ux = px / m, uy = py / m, nx = -uy, ny = ux;
+    const L = s * 1.5 * (0.5 + 0.5 * m / sp), span = s * 2.4 * (0.88 + 0.12 * Math.sin(simT * 9));
+    const P = (a, b) => [X + ux * a + nx * b, Y + uy * a + ny * b];
+    const pts = [P(L, 0), P(L * 0.2, span * 0.25), P(-L * 0.7, span), P(-L * 0.3, span * 0.18), P(-L * 1.2, span * 0.14),
+      P(-L * 1.2, -span * 0.14), P(-L * 0.3, -span * 0.18), P(-L * 0.7, -span), P(L * 0.2, -span * 0.25)];
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath(); ctx.fillStyle = '#0a0609'; ctx.fill();
+  }
+
+  function draw() {
+    const n = params.n;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(bgLayer, 0, 0, W, H);
+    const zmin = cent[2] - 40, zmax = cent[2] + 40, zr = NB / (zmax - zmin);
+    bucketStart.fill(0);
+    for (let i = 0; i < n; i++) {
+      const o = i * 3, z = pos[o + 2], s = f / Math.max(10, z + D);
+      sx[i] = cxp + pos[o] * s; sy[i] = cyp - pos[o + 1] * s; ss[i] = s;
+      let bk = ((zmax - z) * zr) | 0; bk = bk < 0 ? 0 : bk >= NB ? NB - 1 : bk;
+      bucketOf[i] = bk; bucketStart[bk + 1]++;
+    }
+    for (let bk = 0; bk < NB; bk++) {
+      bucketStart[bk + 1] += bucketStart[bk];
+      bucketWidth[bk] = Math.max(0.7, 0.15 * f / Math.max(10, zmax - (bk + 0.5) / zr + D));
+    }
+    const fill = bucketStart.slice(0, NB);
+    for (let i = 0; i < n; i++) order[fill[bucketOf[i]]++] = i;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const beat = simT * 14;
+    for (let bk = 0; bk < NB; bk++) {
+      ctx.beginPath();
+      for (let q = bucketStart[bk], end = bucketStart[bk + 1]; q < end; q++) {
+        const i = order[q], o = i * 3, s = ss[i], X = sx[i], Y = sy[i];
+        const px = vel[o], py = -vel[o + 1], m = Math.hypot(px, py), sp = Math.hypot(m, vel[o + 2]) + 1e-6;
+        const ux = m > 1e-3 ? px / m : 1, uy = m > 1e-3 ? py / m : 0, fore = m / sp;
+        const L = s * 0.32 * (0.35 + 0.65 * fore), wd = s * 0.46 * (0.75 + 0.35 * Math.sin(beat + phase[i])) * (1 + 0.8 * panic[i]);
+        const bx = X - ux * L * 0.9, by = Y - uy * L * 0.9;
+        ctx.moveTo(bx - uy * wd, by + ux * wd); ctx.lineTo(X + ux * L * 0.2, Y + uy * L * 0.2); ctx.lineTo(bx + uy * wd, by - ux * wd);
+        ctx.moveTo(X - ux * L, Y - uy * L); ctx.lineTo(X + ux * L, Y + uy * L);
+      }
+      ctx.strokeStyle = bucketColor[bk]; ctx.lineWidth = bucketWidth[bk]; ctx.stroke();
+    }
+    if (params.falcon) drawFalcon();
+    ctx.drawImage(fgLayer, 0, 0, W, H);
+  }
+
+  function scatter() {
+    for (let i = 0; i < params.n; i++) {
+      const o = i * 3, dx = pos[o] - cent[0], dy = pos[o + 1] - cent[1], dz = pos[o + 2] - cent[2];
+      const d = Math.hypot(dx, dy, dz) + 1e-3, push = 22 * Math.max(0, 1 - d / 50) + 6;
+      vel[o] += dx / d * push; vel[o + 1] += dy / d * push * 0.6; vel[o + 2] += dz / d * push; panic[i] = 1;
+    }
+    if (params.paused) draw();
+  }
+
+  function fit() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    unit = Math.min(W * 1.1, H * 1.25) / 100; f = unit * D; cxp = W / 2; cyp = H * 0.46;   // unit: px per world unit at z = 0
+    const tb = document.querySelector('.title p').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+    const dock = document.querySelector('.dock').getBoundingClientRect();
+    pxL = (narrow ? W * 0.1 : Math.max(W * 0.1, dock.right + 24)) - cxp; pxR = W * 0.9 - cxp; pyT = cyp - Math.max(tb + H * 0.04, H * 0.14); pyB = cyp - H * 0.76;
+    tcx = (pxL + pxR) / 2 / unit; tcy = (pyT + pyB) / 2 / unit;
+    tax = Math.max(0, (pxR - pxL) / 2 / unit - 40) * 0.8; tay = Math.max(0, (pyT - pyB) / 2 / unit - 15) * TU.ty;
+    paintScenery();
+    if (params.paused) draw();
+  }
+
+  let rafId = 0, lastT = 0;
+  function frame(t) {
+    rafId = 0;
+    const raw = lastT ? (t - lastT) / 1000 : 1 / 60, dt = Math.min(raw, 1 / 30);
+    lastT = t;
+    if (!params.paused) {
+      const t0 = performance.now();
+      step(dt * params.speed);
+      stepEma = stepEma * 0.95 + (performance.now() - t0) * 0.05;
+      if (stepEma > 9) nbrEvery = 2; else if (stepEma < 5) nbrEvery = 1;   // halve neighbour search under load
+    }
+    draw();
+    frameEma = frameEma * 0.95 + raw * 1000 * 0.05;
+    if (debugOn && frameNo % 20 === 0) debugEl.textContent = `step ${stepEma.toFixed(2)} ms, frame ${frameEma.toFixed(1)} ms, n ${params.n}, search every ${nbrEvery}`;
+    if (!params.paused && !document.hidden) rafId = requestAnimationFrame(frame);
+  }
+  function start() { if (!rafId && !params.paused && !document.hidden) { lastT = 0; rafId = requestAnimationFrame(frame); } }
+
+  const pauseBtn = $('pause'), falconBtn = $('falcon'), playOverlay = $('play-overlay'), toggle = $('panel-toggle'), controls = $('controls');
+  function setPaused(p) {
+    params.paused = p;
+    pauseBtn.textContent = p ? 'Play' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(p));
+    playOverlay.hidden = !p;
+    if (p) { cancelAnimationFrame(rafId); rafId = 0; draw(); } else start();
+  }
+  function setFalcon(on) {
+    params.falcon = on; falconBtn.textContent = on ? 'Falcon on' : 'Falcon off'; falconBtn.setAttribute('aria-pressed', String(on));
+    if (params.paused) draw();
+  }
+  function setPanel(open) { toggle.setAttribute('aria-expanded', String(open)); controls.hidden = !open; }
+  function reset() { resetFlock(); falconP[0] = pxL / unit - 40; falconP[1] = 18; autoTarget = null; pointer.lastSim = simT; if (params.paused) draw(); }
+
+  [['birds', 'n', v => String(v)], ['cohesion', 'coh'], ['alignment', 'ali'], ['separation', 'sep'], ['speed', 'speed']].forEach(([id, key, fmt]) => {
+    const el = $(id), out = $(id + '-out');
+    el.addEventListener('input', () => {
+      const v = +el.value;
+      if (key === 'n') setCount(v); else params[key] = v;
+      out.textContent = fmt ? fmt(v) : v.toFixed(2);
+      if (params.paused) draw();
+    });
+  });
+  pauseBtn.addEventListener('click', () => setPaused(!params.paused));
+  playOverlay.addEventListener('click', () => setPaused(false));
+  falconBtn.addEventListener('click', () => setFalcon(!params.falcon));
+  $('scatter').addEventListener('click', scatter);
+  $('reset').addEventListener('click', reset);
+  toggle.addEventListener('click', () => setPanel(controls.hidden));
+
+  const onPointer = e => { const r = canvas.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.active = true; pointer.lastSim = simT; };
+  canvas.addEventListener('pointermove', onPointer);
+  canvas.addEventListener('pointerdown', onPointer);
+  canvas.addEventListener('pointerleave', () => { pointer.active = false; });
+  canvas.addEventListener('pointercancel', () => { pointer.active = false; });
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (e.code === 'Space') { if (tag === 'BUTTON' || tag === 'INPUT') return; e.preventDefault(); setPaused(!params.paused); }
+    else if (e.key === 'f' || e.key === 'F') setFalcon(!params.falcon);
+    else if (e.key === 'r' || e.key === 'R') reset();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(rafId); rafId = 0; } else start();
+  });
+  const canvasResizeObserver = new ResizeObserver(() => fit());
+
+  if (debugOn) debugEl.hidden = false;
+  if (narrow) setPanel(false);
+  if (matchMedia('(pointer: coarse)').matches) document.querySelector('.title p').textContent = 'Starlings at dusk. Drag across the sky to be the falcon.';
+  fit();
+  resetFlock();
+  for (let i = 0, steps = reduceMotion ? 200 : 90; i < steps; i++) step(1 / 60);   // pre-simulate so the flock is formed on first draw
+  canvasResizeObserver.observe(canvas);
+  if (document.fonts) document.fonts.ready.then(fit);   // the safe box depends on the title's final height
+  draw(); start();   // always starts playing; Pause button and Space stop it
+}
+</script>
+</body>
+</html>

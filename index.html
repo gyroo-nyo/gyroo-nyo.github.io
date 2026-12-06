@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepanshu (gyroo): apps with a character</title>
+<meta name="description" content="Deepanshu, a CSE student who builds on-device AI tools and native Apple apps: Nova, Playtest Lens, Rook and Murmuration.">
+<link rel="preload" href="assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <filter id="smear"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.18" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+  <marker id="head" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1.5 L8 6 L1.5 10.5" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</svg>
+
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Deepanshu, home">Deepanshu <span>gyroo</span></a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="deepanshu-resume.pdf">Resume</a>
+    <a href="https://github.com/gyroo-nyo">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>I put a <mark class="hl" data-draw>robot in your MacBook’s notch.</mark></h1>
+      <p class="lede">And a crow on the edge of your screen, a dashcam for game testers, and a flock of starlings that run from your cursor. I’m Deepanshu (gyroo), a CSE student building on-device AI tools and native Apple apps. All of it runs on your own computer and costs $0 to run.</p>
+      <div class="actions">
+        <span class="cta"><a class="btn btn-yellow" href="#work">See all four <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a><svg class="doodle ticks" viewBox="0 0 30 40" aria-hidden="true"><path d="M6 10 L20 3 M8 20 L26 19 M6 30 L20 37"/></svg></span>
+        <a class="btn" href="https://github.com/gyroo-nyo">GitHub: gyroo-nyo</a>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <p class="note note-box say" data-draw>“Hey Nova, play some Kendrick”</p>
+      <svg class="doodle arrow-say" viewBox="0 0 120 130" aria-hidden="true" data-draw><path pathLength="1" d="M18 8 C 70 6, 104 40, 82 118" marker-end="url(#head)"/></svg>
+      <figure class="taped film tilt-r">
+        <video src="media/nova-moods.mp4" poster="media/nova-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Nova's moods: grooving, listening, thinking, a thumbs up, asleep"></video>
+        <button class="pause" type="button" aria-label="Pause Nova's film">Pause</button>
+      </figure>
+      <p class="note margin amber">he plays the best album,<br>from track 1</p>
+    </div>
+  </section>
+
+  <nav class="contents" id="work" aria-label="Projects">
+    <h2 class="contents-title">Inside this zine</h2>
+    <ol>
+      <li><a href="#nova"><img src="media/nova-poster.jpg" alt="" width="96" height="54"><b>Nova</b><i></i><span>a robot in your notch</span></a></li>
+      <li><a href="#lens"><img src="media/lens-poster.jpg" alt="" width="96" height="54"><b>Playtest Lens</b><i></i><span>a dashcam for game testers</span></a></li>
+      <li><a href="#rook"><img class="navy" src="media/rook-profile.png" alt="" width="96" height="54"><b>Rook</b><i></i><span>a crow with your next move</span></a></li>
+      <li><a href="#murmuration"><img src="media/murmuration-poster.jpg" alt="" width="96" height="54"><b>Murmuration</b><i></i><span>starlings you can scare</span></a></li>
+    </ol>
+  </nav>
+
+  <!-- NOVA -->
+  <section class="spread" id="nova" style="--hl:#f5b43c; --pen:#a8650a">
+    <header class="spread-head" data-draw>
+      <h2>Nova</h2>
+      <p class="lede">A voice assistant that lives in your MacBook’s notch. Say “Hey Nova” in English or Hinglish, and he pulls his headphones off, listens, does the job and reports back in a line or two.</p>
+    </header>
+
+    <figure class="taped launch tilt-l">
+      <video src="media/nova-launch.mp4" poster="media/nova-launch-poster.jpg" controls preload="none" playsinline aria-label="Nova's launch film, 72 seconds, with music"></video>
+    </figure>
+    <p class="note margin pen launch-note">the launch film. 72 s, sound on</p>
+
+    <div class="napkin" aria-label="How Nova works">
+      <p class="napkin-title">how it works, on a napkin</p>
+      <ol class="flow">
+        <li class="sketch">“Hey Nova”<small>or hold right ⌘</small></li>
+        <li class="sketch">Heard on your Mac<small>no API keys, no cloud</small></li>
+        <li class="sketch">Picks the job<small>music, fix code, search, open a game</small></li>
+        <li class="sketch">One line back<small>from the notch, with a thumbs up</small></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>Things you can say</h3>
+        <ul class="says">
+          <li><q>Late-night debugging ke liye kuch chala do</q> picks a song for the moment</li>
+          <li><q>Kya dikkat hai?</q> reads the error on screen and says what’s wrong, with a local model</li>
+          <li><q>Fix this</q> shows the change and waits for ⏎ before touching anything</li>
+          <li><q>Launch P3R</q> opens a game from CrossOver, Steam or your Mac</li>
+        </ul>
+      </div>
+      <div class="facts">
+        <p class="note margin pen">the robot is the whole interface. no voice, four tiny sounds.</p>
+        <dl>
+          <div><dt>Built with</dt><dd>Swift 6, macOS 26+, on-device models</dd></div>
+          <div><dt>Status</dt><dd>Works today, CI on every push</dd></div>
+        </dl>
+        <a class="btn" href="https://github.com/gyroo-nyo/Nova">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYTEST LENS -->
+  <section class="spread" id="lens" style="--hl:#6a82ff; --pen:#2f4fe0">
+    <header class="spread-head" data-draw>
+      <h2>Playtest Lens</h2>
+      <p class="lede">A dashcam for game testers. Plug in an Android phone and play. It keeps the last 30 seconds of screen, touches and logs, and turns every bug into a report you can paste into Jira or GitHub.</p>
+    </header>
+
+    <div class="lens-board">
+      <figure class="taped film tilt-l">
+        <video src="media/lens.mp4" poster="media/lens-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Playtest Lens catching a bug in a pixel-art game"></video>
+        <button class="pause" type="button" aria-label="Pause the Playtest Lens film">Pause</button>
+      </figure>
+      <ul class="callouts">
+        <li class="note pen">always keeping the last 30 s</li>
+        <li class="note pen">crashes, freezes and frame drops save themselves</li>
+        <li class="note pen">saw something else? one key marks it</li>
+      </ul>
+      <svg class="doodle arrows-lens" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true" data-draw>
+        <path pathLength="1" d="M92 30 C 60 26, 34 40, 8 60" marker-end="url(#head)"/>
+        <path pathLength="1" d="M92 140 C 66 146, 40 150, 10 156" marker-end="url(#head)"/>
+        <path pathLength="1" d="M92 252 C 62 256, 34 240, 10 226" marker-end="url(#head)"/>
+      </svg>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>Every bug becomes a folder</h3>
+        <div class="folder sketch" role="img" aria-label="A bug folder holding the clip, the logs, your touches and a report">
+          <span>bug-0142/</span>
+          <span>clip.mp4</span><span>logs.txt</span><span>touches</span><span>report.md</span>
+        </div>
+        <p class="note margin pen">bug-0142 is a sample name</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Built with</dt><dd>Python, adb, ffmpeg. Mac and Windows</dd></div>
+          <div><dt>Status</dt><dd>Phases 1–4 of 6 built</dd></div>
+        </dl>
+        <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOK -->
+  <section class="spread" id="rook" style="--hl:#b3202a; --pen:#b3202a">
+    <header class="spread-head" data-draw>
+      <h2>Rook</h2>
+      <p class="lede">A crow messenger who waits tucked into the right edge of your screen and hands you the one next move from your Obsidian vault.</p>
+    </header>
+
+    <div class="night">
+      <div class="night-copy">
+        <p>Only a thin crimson line shows on the edge. Reach for it and his tab slides out. Try it here.</p>
+        <ul>
+          <li><b>Done</b> ticks that exact checkbox in your note, and nothing else.</li>
+          <li>Sunday evenings he brings a sealed letter about your week.</li>
+          <li>All the logic lives in a tested core.</li>
+        </ul>
+        <dl>
+          <div><dt>Built with</dt><dd>Swift, AppKit, your Obsidian vault</dd></div>
+          <div><dt>Status</dt><dd>Finished, v0.4.0</dd></div>
+        </dl>
+        <a class="btn" href="https://github.com/gyroo-nyo/questline">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="screen" aria-label="A screen with Rook's edge tab">
+        <button class="edge" type="button" aria-expanded="false" aria-controls="rook-card">
+          <span class="sr">Show Rook</span>
+          <img src="media/rook-window.png" alt="Rook peeking from the screen edge" width="146" height="297">
+        </button>
+        <div class="vault" aria-hidden="true">
+          <p class="vault-t">2026-12-06.md <span>sample note</span></p>
+          <p class="vault-h">Today’s 3</p>
+          <p class="todo">Two-pointer problem #3</p>
+          <p class="todo">Read Nova’s wake-word code</p>
+          <p class="todo">Walk, no phone</p>
+        </div>
+        <p class="hint">reach for the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+        <div class="card" id="rook-card">
+          <p class="card-k">Next move</p>
+          <p>Two-pointer problem #3, then tick it off.</p>
+          <p class="card-s">sample quest</p>
+        </div>
+      </div>
+      <ul class="poses">
+        <li><img src="media/rook-profile.png" alt="Rook standing side-on" width="322" height="336"><span>waits</span></li>
+        <li><img src="media/rook-walk.png" alt="Rook walking" width="293" height="341"><span>walks over</span></li>
+        <li><img src="media/rook-vanish.png" alt="Rook taking off" width="315" height="342"><span>gone</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MURMURATION -->
+  <section class="spread" id="murmuration" style="--hl:linear-gradient(90deg,#f7b36b,#ef8f86 55%,#c39bd0); --pen:#7a3d6b">
+    <header class="spread-head" data-draw>
+      <h2>Murmuration</h2>
+      <p class="lede">A game I’m building where you are a flock of starlings. The first piece works: a live flock where every bird watches its seven nearest neighbours. Move your cursor and be the falcon.</p>
+    </header>
+    <figure class="taped live tilt-r">
+      <iframe src="murmuration/" title="Murmuration: a live flock of starlings at dusk" loading="lazy"></iframe>
+    </figure>
+    <div class="live-foot">
+      <p class="note pen">4,000 birds by default, up to 8,000, running in your browser right now</p>
+      <a class="btn" href="murmuration/">Open it full screen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="sketch about-note">
+      <h2>Hi, I’m Deepanshu</h2>
+      <p>I’m a CSE student. I like software that is small, runs on your own machine and feels a little alive. Most of what I build is in Swift for the Mac, with on-device models doing the thinking, and a tested core under the charm.</p>
+      <p>I’m looking for an internship or a junior role where I can build things people actually open every day.</p>
+    </div>
+  </section>
+
+  <section class="close">
+    <h2>Want to see more, or <mark class="hl hl-white" data-draw>build something together?</mark></h2>
+    <div class="actions close-actions">
+      <a class="btn btn-ink" href="mailto:deepanshubaghel2410@gmail.com">Email me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn" href="deepanshu-resume.pdf">Resume (PDF)</a>
+      <a class="btn" href="https://github.com/gyroo-nyo">GitHub</a>
+    </div>
+    <p class="mail">deepanshubaghel2410@gmail.com</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Drawn and coded by Deepanshu, 2026.</p>
+</footer>
+</body>
+</html>
