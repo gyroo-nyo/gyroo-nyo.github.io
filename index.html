@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deepanshu (gyroo): apps with a character</title>
-<meta name="description" content="Deepanshu, a CSE student who builds on-device AI tools and native Apple apps: Nova, Playtest Lens, Rook and Murmuration.">
+<meta name="description" content="Deepanshu Singh Baghel, a 2nd-year B.Tech CSE student who builds on-device AI tools and native Apple apps: Nova, Playtest Lens, Rook and Murmuration.">
+<meta name="theme-color" content="#fdfcf8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gyroo-nyo.github.io/">
+<meta property="og:title" content="Deepanshu (gyroo): apps with a character">
+<meta property="og:description" content="A robot in your MacBook's notch, a dashcam for game testers, a crow with your next move and a flock of starlings. On-device AI tools and native Apple apps by Deepanshu Singh Baghel.">
+<meta property="og:image" content="https://gyroo-nyo.github.io/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="main.js" defer></script>
@@ -33,10 +41,11 @@
   <section class="hero">
     <div class="hero-copy">
       <h1>I put a <mark class="hl" data-draw>robot in your MacBook’s notch.</mark></h1>
-      <p class="lede">And a crow on the edge of your screen, a dashcam for game testers, and a flock of starlings that run from your cursor. I’m Deepanshu (gyroo), a CSE student building on-device AI tools and native Apple apps. All of it runs on your own computer and costs $0 to run.</p>
+      <p class="lede">And a crow on the edge of your screen, a dashcam for game testers, and a flock of starlings that run from your cursor. I’m Deepanshu Singh Baghel (gyroo), a 2nd-year B.Tech CSE (AI/ML) student at Galgotias University, open to internships. I build on-device AI tools and native Apple apps. All of it runs on your own computer and costs $0 to run.</p>
       <div class="actions">
         <span class="cta"><a class="btn btn-yellow" href="#work">See all four <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a><svg class="doodle ticks" viewBox="0 0 30 40" aria-hidden="true"><path d="M6 10 L20 3 M8 20 L26 19 M6 30 L20 37"/></svg></span>
-        <a class="btn" href="https://github.com/gyroo-nyo">GitHub: gyroo-nyo</a>
+        <a class="btn" href="deepanshu-resume.pdf">Resume (PDF)</a>
+        <a class="btn" href="https://www.linkedin.com/in/deepanshu-singh-baghel/">LinkedIn</a>
       </div>
     </div>
 
@@ -90,14 +99,14 @@
           <li><q>Late-night debugging ke liye kuch chala do</q> picks a song for the moment</li>
           <li><q>Kya dikkat hai?</q> reads the error on screen and says what’s wrong, with a local model</li>
           <li><q>Fix this</q> shows the change and waits for ⏎ before touching anything</li>
-          <li><q>Launch P3R</q> opens a game from CrossOver, Steam or your Mac</li>
         </ul>
       </div>
       <div class="facts">
-        <p class="note margin pen">the robot is the whole interface. no voice, four tiny sounds.</p>
+        <p class="note margin pen">the robot is the whole interface. no voice, three tiny sounds.</p>
         <dl>
           <div><dt>Built with</dt><dd>Swift 6, macOS 26+, on-device models</dd></div>
-          <div><dt>Status</dt><dd>Works today, CI on every push</dd></div>
+          <div><dt>Status</dt><dd>Works today. About 7,800 lines of Swift, 158 tests, CI on every push</dd></div>
+          <div><dt>Hard part</dt><dd>A wake-word matcher built from real mishearings: it answers “Nurva” but ignores “never” and “supernova”</dd></div>
         </dl>
         <a class="btn" href="https://github.com/gyroo-nyo/Nova">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -108,7 +117,7 @@
   <section class="spread" id="lens" style="--hl:#6a82ff; --pen:#2f4fe0">
     <header class="spread-head" data-draw>
       <h2>Playtest Lens</h2>
-      <p class="lede">A dashcam for game testers. Plug in an Android phone and play. It keeps the last 30 seconds of screen, touches and logs, and turns every bug into a report you can paste into Jira or GitHub.</p>
+      <p class="lede">A dashcam for game testers. Plug in an Android phone and play. It keeps the last 30 seconds of screen, touches and logs, and turns every bug into a report you can paste into Jira or GitHub. I built it for my QA job at Super Fusion Games and tuned it on real test sessions of their live game, GFL.</p>
     </header>
 
     <div class="lens-board">
@@ -140,7 +149,7 @@
       <div class="facts">
         <dl>
           <div><dt>Built with</dt><dd>Python, adb, ffmpeg. Mac and Windows</dd></div>
-          <div><dt>Status</dt><dd>Phases 1–4 of 6 built</dd></div>
+          <div><dt>Status</dt><dd>Phases 1–4 of 6 built. 73 tests, CI on 3 systems, 0 false alarms on 1,120 real game frames</dd></div>
         </dl>
         <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -151,22 +160,22 @@
   <section class="spread" id="rook" style="--hl:#b3202a; --pen:#b3202a">
     <header class="spread-head" data-draw>
       <h2>Rook</h2>
-      <p class="lede">A crow messenger who waits tucked into the right edge of your screen and hands you the one next move from your Obsidian vault.</p>
+      <p class="lede">Questline is a day planner for your Mac that turns your Obsidian to-do note into quests. Rook, its crow messenger, waits tucked into the right edge of your screen and hands you the one next move.</p>
     </header>
 
     <div class="night">
       <div class="night-copy">
-        <p>Only a thin crimson line shows on the edge. Reach for it and his tab slides out. Try it here.</p>
+        <p>Only a thin crimson line shows on the edge. Reach for it, or tap it, and his tab slides out. Try it here.</p>
         <ul>
           <li><b>Done</b> ticks that exact checkbox in your note, and nothing else.</li>
           <li>Sunday evenings he brings a sealed letter about your week.</li>
-          <li>All the logic lives in a tested core.</li>
+          <li>All the logic lives in a tested core: 106 tests, from quests to the Sunday letter.</li>
         </ul>
         <dl>
-          <div><dt>Built with</dt><dd>Swift, AppKit, your Obsidian vault</dd></div>
-          <div><dt>Status</dt><dd>Finished, v0.4.0</dd></div>
+          <div><dt>Built with</dt><dd>Swift, AppKit, SceneKit, your Obsidian vault</dd></div>
+          <div><dt>Status</dt><dd>Finished, v0.4.0. About 3,700 lines of Swift, MIT licence</dd></div>
         </dl>
-        <a class="btn" href="https://github.com/gyroo-nyo/questline">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="https://github.com/gyroo-nyo/questline">Open the repo (Questline) <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="screen" aria-label="A screen with Rook's edge tab">
         <button class="edge" type="button" aria-expanded="false" aria-controls="rook-card">
@@ -180,7 +189,7 @@
           <p class="todo">Read Nova’s wake-word code</p>
           <p class="todo">Walk, no phone</p>
         </div>
-        <p class="hint">reach for the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+        <p class="hint"><span class="by-mouse">reach for</span><span class="by-touch">tap</span> the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
         <div class="card" id="rook-card">
           <p class="card-k">Next move</p>
           <p>Two-pointer problem #3, then tick it off.</p>
@@ -199,7 +208,7 @@
   <section class="spread" id="murmuration" style="--hl:linear-gradient(90deg,#f7b36b,#ef8f86 55%,#c39bd0); --pen:#7a3d6b">
     <header class="spread-head" data-draw>
       <h2>Murmuration</h2>
-      <p class="lede">A game I’m building where you are a flock of starlings. The first piece works: a live flock where every bird watches its seven nearest neighbours. Move your cursor and be the falcon.</p>
+      <p class="lede">A game I’m building where you are a flock of starlings. The first piece works: a live flock where every bird watches its seven nearest neighbours. Move your cursor, or drag a finger, and be the falcon.</p>
     </header>
     <figure class="taped live tilt-r">
       <iframe src="murmuration/" title="Murmuration: a live flock of starlings at dusk" loading="lazy"></iframe>
@@ -213,7 +222,8 @@
   <section class="about" id="about">
     <div class="sketch about-note">
       <h2>Hi, I’m Deepanshu</h2>
-      <p>I’m a CSE student. I like software that is small, runs on your own machine and feels a little alive. Most of what I build is in Swift for the Mac, with on-device models doing the thinking, and a tested core under the charm.</p>
+      <p>I’m a 2nd-year B.Tech CSE (AI/ML) student at Galgotias University, and a part-time QA Analyst at Super Fusion Games, where I test <a href="https://apps.apple.com/us/app/gfl-gridiron-football/id6747456957">GFL: Gridiron Football</a>, a live iOS game, before every update.</p>
+      <p>I like software that is small, runs on your own machine and feels a little alive. Most of what I build is in Swift for the Mac, with on-device models doing the thinking, and a tested core under the charm.</p>
       <p>I’m looking for an internship or a junior role where I can build things people actually open every day.</p>
     </div>
   </section>
@@ -223,6 +233,7 @@
     <div class="actions close-actions">
       <a class="btn btn-ink" href="mailto:deepanshubaghel2410@gmail.com">Email me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn" href="deepanshu-resume.pdf">Resume (PDF)</a>
+      <a class="btn" href="https://www.linkedin.com/in/deepanshu-singh-baghel/">LinkedIn</a>
       <a class="btn" href="https://github.com/gyroo-nyo">GitHub</a>
     </div>
     <p class="mail">deepanshubaghel2410@gmail.com</p>

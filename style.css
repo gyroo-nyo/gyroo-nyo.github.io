@@ -254,3 +254,7 @@ dd{margin:0}
 
 main{overflow-x:clip}
 @media (max-width:400px){.top{padding:12px 14px}.top nav{font-size:.98rem;gap:9px}.mark{font-size:1.2rem}}
+
+/* Rook hint: say tap on touch screens */
+.hint .by-touch{display:none}
+@media (hover:none){.hint .by-mouse{display:none}.hint .by-touch{display:inline}}
