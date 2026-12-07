@@ -123,7 +123,10 @@ dl div{display:grid;grid-template-columns:7.5em 1fr;gap:12px}
 dt{font:400 1.2rem/1.4 var(--display);text-transform:uppercase}
 dd{margin:0}
 
-.launch{max-width:960px}
+.launch{max-width:960px;position:relative}
+.unmute{position:absolute;top:30px;right:28px;z-index:2;font:600 .85rem var(--hand);font-variation-settings:"INFM" 100;padding:.3em .8em;border:0;border-radius:99px;background:rgba(253,252,248,.55);color:var(--ink);opacity:.7;cursor:pointer;transition:opacity .2s,background .2s}
+.unmute:hover,.unmute:focus-visible{opacity:1;background:var(--yellow)}
+.unmute[hidden]{display:none}
 .launch video{width:100%;height:auto;aspect-ratio:16/9;background:#111}
 .launch-note{margin:14px 0 clamp(36px,6vh,64px) 8px;rotate:-1.5deg;display:inline-block}
 

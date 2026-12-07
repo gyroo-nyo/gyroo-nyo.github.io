@@ -48,3 +48,8 @@ edge.addEventListener('click', () => {
 
 // Launch film starts muted when scrolled to (browsers block autoplay with sound); controls unmute it.
 if (!reduce) io.observe(document.querySelector('.launch video'));
+
+// Quiet "sound on" pill; hides once the film has sound, whichever control unmuted it.
+const launch = document.querySelector('.launch video'), unmute = document.querySelector('.unmute');
+unmute.addEventListener('click', () => { launch.muted = false; launch.play().catch(() => {}); });
+launch.addEventListener('volumechange', () => { unmute.hidden = !launch.muted; });
