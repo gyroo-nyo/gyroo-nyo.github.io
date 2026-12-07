@@ -45,3 +45,6 @@ edge.addEventListener('click', () => {
   edge.setAttribute('aria-expanded', open);
   edge.querySelector('.sr').textContent = open ? 'Hide Rook' : 'Show Rook';
 });
+
+// Launch film starts muted when scrolled to (browsers block autoplay with sound); controls unmute it.
+if (!reduce) io.observe(document.querySelector('.launch video'));
