@@ -261,3 +261,42 @@ main{overflow-x:clip}
 /* Rook hint: say tap on touch screens */
 .hint .by-touch{display:none}
 @media (hover:none){.hint .by-mouse{display:none}.hint .by-touch{display:inline}}
+
+/* ---- game nods: margin doodles in the zine's own ink, nothing fixed or floating ---- */
+.take-this{max-width:24ch}
+.rank-note{display:flex;align-items:baseline;gap:.45em;rotate:-1.5deg}
+.rank-note mark{font:400 2.4rem/1 var(--display);padding:0 .15em;display:inline-block;rotate:-5deg}
+.menace{width:1.55em;height:.72em;margin-left:.25em;vertical-align:.35em;stroke-width:6;rotate:-6deg}
+.night-copy .cal{display:inline-flex;align-items:flex-end;gap:.4em;margin:0 0 24px;transform:skewX(-10deg) rotate(-3deg);transform-origin:left bottom}
+.cal-d{font:400 4.2rem/.8 var(--display);color:var(--night-ink)}
+.cal-w{font:400 1.5rem/1 var(--display);text-transform:uppercase;background:#ff6b73;color:var(--navy);padding:.18em .4em .06em}
+.cal-t{font:600 1.15rem/1 var(--hand);font-variation-settings:"INFM" 100;color:#ff6b73;padding-bottom:.25em}
+.wind{font-size:1.5rem;rotate:-3deg;margin:0 0 .6em}
+@media (min-width:901px){.spread-head .wind{position:absolute;right:2%;top:-.4rem;margin:0}}
+.tbc{position:relative;width:min(360px,86%);margin:38px 0 0;rotate:-2deg}
+.tbc svg{display:block;width:100%;height:auto;stroke:var(--pen);stroke-width:3.4}
+.tbc span{position:absolute;left:20%;right:3%;top:50%;translate:0 -46%;text-align:center;font:400 1.9rem/1 var(--display);text-transform:uppercase;color:var(--pen)}
+.about-note h2{position:relative}
+.hat{position:absolute;left:-.5em;top:-.78em;width:1.9em;rotate:-12deg;stroke-width:3.2}
+.hat path:nth-child(-n+2){fill:#f6d77a}
+.hat path:nth-child(3){stroke:#d6342b;stroke-width:7}
+@media (prefers-reduced-motion:no-preference){
+  .js .hat[data-draw] path{fill-opacity:0;transition:stroke-dashoffset 1s var(--ease) .5s,fill-opacity .6s var(--ease) 1.2s}
+  .js .hat[data-draw].drawn path{fill-opacity:1}
+}
+
+/* Experience: the job, with the real game's icon taped in */
+.job{max-width:1240px;margin:0 auto;padding:clamp(56px,10vh,110px) var(--gap) 0}
+.job-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:start;max-width:60rem;padding:clamp(26px,4vw,44px);rotate:.5deg;background:var(--paper)}
+.job-icon{width:clamp(112px,13vw,168px);rotate:-4deg;margin-top:10px}
+.job-icon::before,.job-icon::after{width:54px}
+.job-icon img{display:block;width:100%;height:auto;border-radius:22%}
+.job-copy h2{font-size:clamp(2.4rem,5vw,3.6rem);margin-bottom:.4em}
+.job-copy h3{font-size:1.6rem;margin-bottom:8px}
+.job-meta{margin:0 0 16px;color:var(--soft)}
+.job-copy ul{margin:0 0 24px;padding-left:1.1em;display:grid;gap:10px;max-width:62ch}
+.job-copy li::marker{color:var(--soft)}
+.store{display:inline-block;border-radius:9px;transition:translate .3s var(--ease)}
+.store:hover{translate:0 -2px}
+.store img{display:block;width:150px;height:auto}
+@media (max-width:560px){.job-note{grid-template-columns:1fr}.job-icon{width:108px}}

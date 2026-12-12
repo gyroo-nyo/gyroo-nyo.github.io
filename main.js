@@ -53,3 +53,14 @@ if (!reduce) io.observe(document.querySelector('.launch video'));
 const launch = document.querySelector('.launch video'), unmute = document.querySelector('.unmute');
 unmute.addEventListener('click', () => { launch.muted = false; launch.play().catch(() => {}); });
 launch.addEventListener('volumechange', () => { unmute.hidden = !launch.muted; });
+
+// Rook's planner card reads today like a Persona calendar: the visitor's own date and time of day.
+const cal = document.querySelector('.cal');
+if (cal) {
+  const now = new Date(), h = now.getHours();
+  const part = h === 0 ? 'dark hour' : h < 5 ? 'late night' : h < 8 ? 'early morning' : h < 12 ? 'morning'
+    : h < 13 ? 'lunchtime' : h < 15 ? 'afternoon' : h < 18 ? 'after school' : 'evening';
+  cal.querySelector('.cal-d').textContent = `${now.getMonth() + 1}/${now.getDate()}`;
+  cal.querySelector('.cal-w').textContent = now.toLocaleDateString('en', { weekday: 'short' });
+  cal.querySelector('.cal-t').textContent = part;
+}
