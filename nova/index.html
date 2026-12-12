@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I built Nova, a voice assistant in the MacBook notch · Deepanshu (gyroo)</title>
+<meta name="description" content="How Nova works: a notch robot that hears English and Hinglish, runs fully on the Mac, and the five problems that took the longest to solve.">
+<meta name="theme-color" content="#fdfcf8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://gyroo.dev/nova/">
+<meta property="og:title" content="How I built Nova, a voice assistant in the MacBook notch">
+<meta property="og:description" content="Hinglish speech, a wake word for a made-up name, and code help that never leaves your Mac.">
+<meta property="og:image" content="https://gyroo.dev/media/nova-launch-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script>if(sessionStorage.sheet){document.documentElement.classList.add('sheet-in');document.documentElement.style.setProperty('--sheet-label',JSON.stringify(sessionStorage.sheet))}</script>
+<script src="../main.js" defer></script>
+<script src="nova.js" defer></script>
+</head>
+<body class="page" style="--hl:#f5b43c; --pen:#a8650a; --mark:#f5b43c">
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <filter id="smear"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.18" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+  <marker id="head" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1.5 L8 6 L1.5 10.5" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</svg>
+
+<a class="skip" href="#problems">Skip to the problems</a>
+
+<header class="top">
+  <a class="mark" href="../" aria-label="Deepanshu, home">Deepanshu <span>gyroo</span></a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a href="../#experience">Experience</a>
+    <a class="nav-about" href="../#about">About</a>
+    <a href="../deepanshu-resume.pdf">Resume</a>
+    <a href="https://github.com/gyroo-nyo">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="spread page-hero">
+    <a class="back" href="../#nova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All projects</a>
+    <header class="spread-head" data-draw>
+      <h1>Nova</h1>
+    </header>
+    <div class="page-board">
+      <div class="page-copy">
+        <p class="lede">A voice assistant that lives in your MacBook’s notch. Say “Hey Nova” in English or Hinglish and he pulls his headphones off, listens, does the job and answers in a line or two. It all runs on the Mac: no API keys, no cloud, $0. This is how it works, and the five problems that took the longest.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/gyroo-nyo/nova/releases/latest/download/Nova-0.1.0.dmg">Download for Mac</a>
+          <a class="btn" href="https://github.com/gyroo-nyo/Nova">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <dl>
+          <div><dt>Built with</dt><dd>Swift 6 with strict concurrency, SwiftUI and AppKit</dd></div>
+          <div><dt>Hears with</dt><dd>Apple SpeechAnalyzer and WhisperKit, on device</dd></div>
+          <div><dt>Thinks with</dt><dd>Apple’s on-device model, and qwen3 through Ollama for code</dd></div>
+          <div><dt>Size</dt><dd>About 7,800 lines of Swift, 174 tests, CI on every push</dd></div>
+        </dl>
+      </div>
+      <div class="page-art">
+        <figure class="taped film tilt-r">
+          <video src="../media/nova-moods.mp4" poster="../media/nova-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Nova's moods: grooving, listening, thinking, a thumbs up, asleep"></video>
+          <button class="pause" type="button" aria-label="Pause Nova's film">Pause</button>
+        </figure>
+        <p class="note margin pen">the robot is the whole interface.<br>amber eyes only while the mic is open.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="story trip-wrap" aria-labelledby="trip-h">
+    <h2 id="trip-h">The whole trip, on a napkin</h2>
+    <div class="tries" role="group" aria-label="Pick something to say to Nova">
+      <p class="tries-k">say something to Nova, and follow it through:</p>
+      <button class="try note-box" type="button" data-trip="dikkat" aria-pressed="false">“kya dikkat hai?”</button>
+      <button class="try note-box" type="button" data-trip="kendrick" aria-pressed="false">“play some Kendrick”</button>
+      <button class="try note-box" type="button" data-trip="port" aria-pressed="false">“what’s on port 3000?”</button>
+      <button class="try note-box" type="button" data-trip="div" aria-pressed="false">“how do I center a div?”</button>
+    </div>
+    <ol class="trip">
+      <li><b>Hear</b><span class="sketch">Apple’s live recognizer<small>the wake word, and your words as you speak</small></span><span class="sketch">The mic level<small>decides when you’ve stopped</small></span><span class="trace"></span></li>
+      <li><b>Clean up</b><span class="sketch">Whisper reads the whole clip<small>then a fixer corrects words it always mishears</small></span><span class="trace"></span></li>
+      <li><b>Route</b><span class="sketch">English and Hinglish phrases<small>pick the job</small></span><span class="trace"></span></li>
+      <li><b>Do</b><span class="sketch job">Tools<small>music, search, ask an AI app, ports, Stremio, games</small></span><span class="sketch job">qwen3 in Ollama<small>explains and fixes code</small></span><span class="sketch job">Apple’s model<small>everything else, as chat</small></span><span class="trace"></span></li>
+      <li><b>Show</b><span class="sketch">The robot in the notch<small>a line or two, then a thumbs up</small></span><span class="trace reply" role="status"></span></li>
+    </ol>
+    <p class="note margin trip-sample">a replay with sample replies, not the live app</p>
+    <p class="note margin pen trip-note">all logic sits in one Swift package with the tests. the app on top is thin.</p>
+  </section>
+
+  <div id="problems">
+    <!-- 1. Hinglish -->
+    <section class="story problem" aria-labelledby="p1">
+      <div class="problem-copy">
+        <h2 id="p1">Apple heard <mark class="hl" data-draw>“Yadikatesh”</mark></h2>
+        <p>I talk to my Mac in Hinglish. Apple’s recognizer is great at English, but “kya dikkat hai” came out as “Yadikatesh”.</p>
+        <p>So Nova has two ears. Apple’s live recognizer listens for the wake word and shows your words as you speak. When you stop, on-device Whisper (large-v3 turbo) reads the whole clip with a Hinglish prompt, and its text wins. If Whisper takes longer than 8 seconds, Apple’s text is used, so he never hangs.</p>
+      </div>
+      <div class="heard" role="img" aria-label="You said kya dikkat hai. Apple's live recognizer wrote Yadikatesh. Whisper with a Hinglish prompt wrote kya dikkat hai.">
+        <p class="note note-box said">“kya dikkat hai?”</p>
+        <p class="heard-row"><span>Apple, live</span><b class="wrong" data-draw>Yadikatesh</b></p>
+        <p class="heard-row"><span>Whisper, with a Hinglish prompt</span><b>kya dikkat hai</b><svg class="doodle tick" viewBox="0 0 40 32" aria-hidden="true" data-draw><path pathLength="1" d="M4 18 L15 28 L36 4"/></svg></p>
+      </div>
+    </section>
+
+    <!-- 2. Wake word -->
+    <section class="story problem" aria-labelledby="p2">
+      <div class="problem-copy">
+        <h2 id="p2">A wake word for a <mark class="hl" data-draw>made-up name</mark></h2>
+        <p>No recognizer knows the word “Nova”. It hears “Nurva” or “nava”, and when “oye” runs into the name it writes one word, like “Oinava”.</p>
+        <p>So the matcher listens for a sound shape, not a spelling: it starts with n, v or w is its only other consonant, and it ends in a vowel, with up to 3 merged-in letters allowed in front. Every rule came from a real mishearing and has a test.</p>
+      </div>
+      <div class="wake">
+        <div class="wake-try">
+          <label for="wake-in">type what a recognizer might hear</label>
+          <input id="wake-in" type="text" value="Oinava" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="wake-out" role="status" aria-live="polite"></p>
+        </div>
+        <div class="sketch wake-yes">
+          <p class="wake-k">wakes him</p>
+          <ul>
+            <li><i>N</i>o<i>v</i><i>a</i></li>
+            <li><i>N</i>ur<i>v</i><i>a</i></li>
+            <li><i>n</i>a<i>v</i><i>a</i></li>
+            <li>Oi<i>n</i>a<i>v</i><i>a</i></li>
+            <li>Vai<i>n</i>o<i>v</i><i>a</i></li>
+          </ul>
+        </div>
+        <div class="sketch wake-no">
+          <p class="wake-k">stays asleep</p>
+          <ul>
+            <li>never <small>ends in r</small></li>
+            <li>novel <small>ends in l</small></li>
+            <li>navy <small>y isn’t a vowel</small></li>
+            <li>supernova <small>5 letters in front</small></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. End of speech -->
+    <section class="story problem" aria-labelledby="p3">
+      <div class="problem-copy">
+        <h2 id="p3">Knowing when you’ve <mark class="hl" data-draw>stopped talking</mark></h2>
+        <p>A recognizer decides you’re done when it feels like it. Its final words can land 7 to 11 seconds after you stop.</p>
+        <p>Nova watches the mic level instead: about 0.8 seconds of quiet and he’s on it. Or hold right ⌘ and talk. He listens until you let go, nothing gets cut off, and background chatter can’t wake him.</p>
+      </div>
+      <figure class="wave" role="img" aria-label="A voice waveform, then 0.8 seconds of quiet when Nova starts. The recognizer's final words arrive 7 to 11 seconds later.">
+        <svg class="doodle" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true" data-draw>
+          <path pathLength="1" d="M4 90 C 14 60, 22 120, 32 86 S 50 30, 60 92 S 78 140, 88 80 S 104 44, 116 94 S 134 128, 144 84 S 160 52, 172 92 S 190 116, 200 88 S 214 70, 226 90 L 300 90 L 596 90"/>
+          <path pathLength="1" d="M228 58 L228 48 L300 48 L300 58"/>
+          <path pathLength="1" class="late" d="M520 118 L520 62"/>
+        </svg>
+        <span class="wave-quiet">0.8 s of quiet</span>
+        <span class="wave-go">Nova starts here</span>
+        <span class="wave-late">the recognizer’s final words, 7 to 11 s later</span>
+      </figure>
+    </section>
+
+    <!-- 4. Music -->
+    <section class="story problem" aria-labelledby="p4">
+      <div class="problem-copy">
+        <h2 id="p4">“Play X”: <mark class="hl" data-draw>a song or an artist?</mark></h2>
+        <p>“Play X” can mean either, and names collide.</p>
+        <p>Nova checks the search results before he decides. For an artist he reads their Apple Music page for the best albums, then starts track 1 by selecting its row in Music through Accessibility.</p>
+      </div>
+      <div class="plays-wrap">
+      <ul class="plays">
+        <li><q>play blinding lights</q><svg class="doodle" viewBox="0 0 60 20" aria-hidden="true" data-draw><path pathLength="1" d="M2 11 C 18 5, 36 15, 54 9" marker-end="url(#head)"/></svg><span>the song, by The Weeknd</span></li>
+        <li><q>play black pink</q><svg class="doodle" viewBox="0 0 60 20" aria-hidden="true" data-draw><path pathLength="1" d="M2 11 C 18 5, 36 15, 54 9" marker-end="url(#head)"/></svg><span>BLACKPINK, the band, even though someone has a song called “Black Pink”</span></li>
+        <li><q>play some Kendrick</q><svg class="doodle" viewBox="0 0 60 20" aria-hidden="true" data-draw><path pathLength="1" d="M2 11 C 18 5, 36 15, 54 9" marker-end="url(#head)"/></svg><span>his best album, from track 1</span></li>
+      </ul>
+      <ol class="tracks sketch" aria-label="Sample: an album's tracklist with track 1 circled">
+        <li class="tracks-k">sample album, top of his page</li>
+        <li>1 <span class="sk" style="width:62%"></span></li>
+        <li>2 <span class="sk" style="width:48%"></span></li>
+        <li>3 <span class="sk" style="width:70%"></span></li>
+        <li>4 <span class="sk" style="width:40%"></span></li>
+      </ol>
+      </div>
+    </section>
+
+    <!-- 5. Code help -->
+    <section class="story problem" aria-labelledby="p5">
+      <div class="problem-copy">
+        <h2 id="p5">Fixing code <mark class="hl" data-draw>without wrecking it</mark></h2>
+        <p>“Kya dikkat hai?” should read my code without sending it anywhere. And a small local model rewrites whole files badly.</p>
+        <p>Nova gathers context in order (your selection, then the file open in the front window, then the error read off the screen) and asks qwen3 through Ollama. For “fix this” the model sends back small search-and-replace edits. Nova applies them even when the indentation is off, refuses a file with unsaved changes, keeps the old version, and waits for ⏎.</p>
+      </div>
+      <div class="fix">
+        <ol class="looks">
+          <li class="sketch">your selection<small>if you picked some code</small></li>
+          <li class="sketch">the open file<small>read from the front window</small></li>
+          <li class="sketch">the error on screen<small>read off the pixels, with Vision</small></li>
+        </ol>
+        <figure class="taped diff tilt-l">
+          <figcaption class="sr">A sample fix: one line replaced, waiting for return</figcaption>
+          <p class="diff-line del">let last = items[items.count]</p>
+          <p class="diff-line add">let last = items[items.count - 1]</p>
+          <p class="diff-k">sample fix · press ⏎ to apply</p>
+        </figure>
+        <p class="note note-box safe">anything that writes, edits code or sends a screenshot off your Mac waits for ⏎ first. he winks and waits.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="story film-wrap" aria-labelledby="film-h">
+    <h2 id="film-h">The launch film</h2>
+    <figure class="taped launch tilt-l">
+      <video src="../media/nova-launch.mp4" poster="../media/nova-launch-poster.jpg" controls muted preload="none" playsinline aria-label="Nova's launch film, 72 seconds, with music"></video>
+      <button class="unmute" type="button">sound on</button>
+    </figure>
+    <p class="note margin pen launch-note">72 s. unmute for music</p>
+  </section>
+
+  <section class="close">
+    <h2>Want a robot <mark class="hl hl-white" data-draw>in your notch?</mark></h2>
+    <div class="actions close-actions">
+      <a class="btn btn-ink" href="https://github.com/gyroo-nyo/nova/releases/latest/download/Nova-0.1.0.dmg">Download for Mac</a>
+      <a class="btn" href="https://github.com/gyroo-nyo/Nova">Open the repo</a>
+      <a class="btn" href="../#work">See all projects</a>
+    </div>
+    <p class="needs">Needs an Apple Silicon Mac on macOS 26 with Apple Intelligence on. Nova isn’t notarized yet, so the first time, click Open Anyway in System Settings → Privacy &amp; Security.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Drawn and coded by Deepanshu, 2026.</p>
+</footer>
+</body>
+</html>
