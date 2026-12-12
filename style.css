@@ -299,4 +299,5 @@ main{overflow-x:clip}
 .store{display:inline-block;border-radius:9px;transition:translate .3s var(--ease)}
 .store:hover{translate:0 -2px}
 .store img{display:block;width:150px;height:auto}
-@media (max-width:560px){.job-note{grid-template-columns:1fr}.job-icon{width:108px}}
+@media (max-width:560px){.job-note{grid-template-columns:1fr}.job-icon{width:108px}.top .nav-about{display:none}}
+@media (max-width:360px){.top{padding:12px 10px;gap:8px}.top nav{font-size:.8rem;gap:6px}.mark{font-size:1rem}}
