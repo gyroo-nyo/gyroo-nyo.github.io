@@ -300,4 +300,6 @@ main{overflow-x:clip}
 .store:hover{translate:0 -2px}
 .store img{display:block;width:150px;height:auto}
 @media (max-width:560px){.job-note{grid-template-columns:1fr}.job-icon{width:108px}.top .nav-about{display:none}}
-@media (max-width:360px){.top{padding:12px 10px;gap:8px}.top nav{font-size:.8rem;gap:6px}.mark{font-size:1rem}}
+/* phone nav: the hero already says the name, so the wordmark steps aside and the links get the full row and thumb-sized targets */
+@media (max-width:759px){.top{padding:4px 18px}.top .mark{display:none}.top nav{flex:1;justify-content:space-between;font-size:1.12rem;gap:8px}.top nav a{padding:13px 2px;background-position:0 72%}}
+@media (max-width:360px){.top{padding:4px 12px}.top nav{font-size:.98rem}}
