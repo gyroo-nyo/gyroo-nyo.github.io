@@ -28,23 +28,26 @@ if (cam) {
     state = 'saved'; cam.dataset.state = state; place();
     cam.querySelector('.cam-name').textContent = `bug-0${bugs++}/`;
     folder.hidden = false;
-    say.textContent = 'saved. type what went wrong whenever you’re ready.';
-    btn.textContent = 'Play on'; btn.setAttribute('aria-label', 'Play on: keep recording');
+    say.textContent = `saved as ${cam.querySelector('.cam-name').textContent}. in the app you’d type a note next.`;
+    btn.disabled = false; btn.innerHTML = 'Keep recording <kbd>F8</kbd>';
   };
   const mark = () => {
     if (state === 'marked') return;
-    if (state === 'saved') { state = 'rolling'; cam.dataset.state = state; folder.hidden = true; btn.innerHTML = 'Mark it <kbd>F8</kbd>'; btn.removeAttribute('aria-label'); say.textContent = 'recording. older seconds drop off the left.'; place(); return; }
+    if (state === 'saved') { state = 'rolling'; cam.dataset.state = state; folder.hidden = true; btn.innerHTML = 'Mark it <kbd>F8</kbd>'; say.textContent = 'recording. older seconds drop off the left.'; place(); return; }
     state = 'marked'; cam.dataset.state = state; after = 0;
+    btn.disabled = true; btn.textContent = 'Cutting the clip…';
     say.textContent = `marked. finishing the clip: ${AFTER} s`;
     place();
     if (reduce) { after = AFTER; save(); }
   };
   btn.addEventListener('click', mark);
-  addEventListener('keydown', e => { if (e.key === 'F8') { e.preventDefault(); mark(); } });
+  // F8 works only while the demo is on screen and no modifier is held
+  let onScreen = false;
+  addEventListener('keydown', e => { if (e.key === 'F8' && onScreen && !(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)) { e.preventDefault(); mark(); } });
   // roll only while the demo is on screen
   let timer;
   new IntersectionObserver(([e]) => {
-    clearInterval(timer);
+    clearInterval(timer); onScreen = e.isIntersecting;
     if (e.isIntersecting && !reduce) timer = setInterval(tick, 1000);
   }).observe(cam);
   place();

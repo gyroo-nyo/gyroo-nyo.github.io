@@ -23,6 +23,7 @@
 <svg class="defs" aria-hidden="true" focusable="false">
   <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
   <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <filter id="smear"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.18" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
   <marker id="head" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1.5 L8 6 L1.5 10.5" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </svg>
 
@@ -72,8 +73,9 @@
     <h2 id="cam-h">Always the last 30 seconds</h2>
     <p class="cam-lede">You never know a bug is coming, so Lens is always recording and always forgetting. Saw something? Mark it, and the moment you just lived through becomes a bug.</p>
     <div class="cam" data-state="rolling">
-      <div class="cam-strip" aria-hidden="true"><ol class="cam-cells"></ol><span class="cam-clip"></span></div>
+      <div class="cam-strip" aria-hidden="true"><ol class="cam-cells"></ol><span class="cam-clip"><b>the clip: 12 s before, 3 s after</b></span></div>
       <p class="cam-scale" aria-hidden="true"><span>30 s ago</span><span>now</span></p>
+      <p class="cam-key" aria-hidden="true"><span><i class="k-tap"></i>a tap</span><span><i class="k-log"></i>a log line</span></p>
       <div class="cam-do">
         <button class="btn cam-mark" type="button">Mark it <kbd>F8</kbd></button>
         <p class="cam-say" role="status" aria-live="polite">recording. older seconds drop off the left.</p>
@@ -95,10 +97,10 @@
     <section class="story problem" aria-labelledby="p1">
       <div class="problem-copy">
         <h2 id="p1">A still screen <mark class="hl" data-draw>isn’t a freeze</mark></h2>
-        <p>A freeze is when you keep tapping and nothing moves. My first rule said a game drawing under a few frames a second was stuck. Then a real session flagged GFL’s play-calling screen, which only draws when you touch it: 1.4 frames a second, and as low as 0.16 when idle.</p>
+        <p>A freeze is when you keep tapping and nothing moves. My first rule said a game drawing under a few frames a second was stuck. Then a real session flagged the play-calling screen in GFL, the football game I test, which only draws when you touch it: 1.4 frames a second, and as low as 0.16 when idle.</p>
         <p>So Lens stopped judging speed. Any new game frame after your tap means it’s alive. It also re-checks the last frame every quarter second, because a still screen sends only about one frame a second.</p>
       </div>
-      <div class="heard" role="img" aria-label="Old rule, struck out: under a few frames a second means frozen. New rule: a new frame after your tap means alive.">
+      <div class="heard" role="img" aria-label="A menu that only draws when touched. First rule, struck out: slow means frozen. The rule now: a tap, then a new frame, means alive.">
         <p class="note note-box said">a menu that only draws when touched</p>
         <p class="heard-row"><span>first rule</span><b class="wrong" data-draw>slow = frozen</b></p>
         <p class="heard-row"><span>the rule now</span><b>tap, new frame = alive</b><svg class="doodle tick" viewBox="0 0 40 32" aria-hidden="true" data-draw><path pathLength="1" d="M4 18 L15 28 L36 4"/></svg></p>
@@ -144,7 +146,7 @@
         <p>On the Mac it now writes the clip straight to the system clipboard, reads it back to check, and tries up to 3 times. In 40 tries afterwards it failed 0 times.</p>
       </div>
       <div class="heard" role="img" aria-label="Before: copy said it worked, clipboard was empty about 1 time in 5. Now: write, read back, retry up to 3 times, 0 failures in 40.">
-        <p class="note note-box said">press V, then ⌘V in Discord</p>
+        <p class="note note-box said">Copy clip, then ⌘V in Discord</p>
         <p class="heard-row"><span>before</span><b class="wrong" data-draw>“done”, but empty</b></p>
         <p class="heard-row"><span>now: write, read back, retry</span><b>0 fails in 40</b><svg class="doodle tick" viewBox="0 0 40 32" aria-hidden="true" data-draw><path pathLength="1" d="M4 18 L15 28 L36 4"/></svg></p>
       </div>
