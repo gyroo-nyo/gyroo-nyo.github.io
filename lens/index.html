@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I built Playtest Lens, a dashcam for game testers · Deepanshu (gyroo)</title>
+<meta name="description" content="How Playtest Lens works: it keeps the last 30 seconds of an Android game, saves every bug as a folder, and the four problems that took the longest to solve.">
+<meta name="theme-color" content="#fdfcf8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://gyroo.dev/lens/">
+<meta property="og:title" content="How I built Playtest Lens, a dashcam for game testers">
+<meta property="og:description" content="The last 30 seconds of screen, touches and logs, and a bug report that writes itself.">
+<meta property="og:image" content="https://gyroo.dev/media/lens-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../main.js" defer></script>
+<script src="lens.js" defer></script>
+</head>
+<body class="page" style="--hl:#6a82ff; --pen:#2f4fe0; --mark:#6a82ff">
+<script>if(sessionStorage.sheet){document.documentElement.classList.add('sheet-in');document.body.insertAdjacentHTML('afterbegin','<div class="sheet" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V100H0Z"/></svg><b>'+sessionStorage.sheet+'</b></div>')}</script>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <marker id="head" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1.5 L8 6 L1.5 10.5" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</svg>
+
+<a class="skip" href="#problems">Skip to the problems</a>
+
+<header class="top">
+  <a class="mark" href="../" aria-label="Deepanshu, home">Deepanshu <span>gyroo</span></a>
+  <nav aria-label="Main">
+    <a href="../#work">Work</a>
+    <a href="../#experience">Experience</a>
+    <a class="nav-about" href="../#about">About</a>
+    <a href="../deepanshu-resume.pdf">Resume</a>
+    <a href="https://github.com/gyroo-nyo">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="spread page-hero">
+    <a class="back" href="../#lens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All projects</a>
+    <header class="spread-head" data-draw>
+      <h1>Playtest Lens</h1>
+    </header>
+    <div class="page-board">
+      <div class="page-copy">
+        <p class="lede">A dashcam for game testers. Plug in an Android phone and play. It keeps the last 30 seconds of screen, touches and logs, catches crashes and freezes on its own, and turns every bug into a folder with a clip and a report you can paste into Jira or GitHub. I built it for my QA job at Super Fusion Games. This is how it works, and the four problems that took the longest.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens/releases/latest/download/PlaytestLens-Setup.exe">Download for Windows</a>
+          <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <dl>
+          <div><dt>Built with</dt><dd>Python, adb and ffmpeg. Mac and Windows</dd></div>
+          <div><dt>Catches</dt><dd>Crashes, “app not responding”, freezes, frame drops, text bugs and missing-texture magenta</dd></div>
+          <div><dt>Size</dt><dd>74 tests, CI on 3 systems. Phases 1–4 of 6 built</dd></div>
+        </dl>
+      </div>
+      <div class="page-art">
+        <figure class="taped film tilt-r">
+          <video src="../media/lens.mp4" poster="../media/lens-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Playtest Lens catching a bug in a pixel-art game"></video>
+          <button class="pause" type="button" aria-label="Pause the Playtest Lens film">Pause</button>
+        </figure>
+        <p class="note margin pen">an open-source pixel game here.<br>the real job’s footage stays private.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="story cam-wrap" aria-labelledby="cam-h">
+    <h2 id="cam-h">Always the last 30 seconds</h2>
+    <p class="cam-lede">You never know a bug is coming, so Lens is always recording and always forgetting. Saw something? Mark it, and the moment you just lived through becomes a bug.</p>
+    <div class="cam" data-state="rolling">
+      <div class="cam-strip" aria-hidden="true"><ol class="cam-cells"></ol><span class="cam-clip"></span></div>
+      <p class="cam-scale" aria-hidden="true"><span>30 s ago</span><span>now</span></p>
+      <div class="cam-do">
+        <button class="btn cam-mark" type="button">Mark it <kbd>F8</kbd></button>
+        <p class="cam-say" role="status" aria-live="polite">recording. older seconds drop off the left.</p>
+      </div>
+      <div class="folder sketch cam-folder" aria-label="The bug folder Lens saves" hidden>
+        <span class="cam-name">bug-0142/</span>
+        <span>clip.mp4 <small>15 s: 12 before, 3 after</small></span>
+        <span>moment.jpg <small>the screen at the mark</small></span>
+        <span>touches.jsonl <small>every tap and swipe</small></span>
+        <span>logcat.txt <small>the game’s logs</small></span>
+        <span>report.md <small>ready for Jira or GitHub</small></span>
+      </div>
+    </div>
+    <p class="note margin cam-sample">a demo of the idea, not the real recorder</p>
+  </section>
+
+  <div id="problems">
+    <!-- 1. Freeze -->
+    <section class="story problem" aria-labelledby="p1">
+      <div class="problem-copy">
+        <h2 id="p1">A still screen <mark class="hl" data-draw>isn’t a freeze</mark></h2>
+        <p>A freeze is when you keep tapping and nothing moves. My first rule said a game drawing under a few frames a second was stuck. Then a real session flagged GFL’s play-calling screen, which only draws when you touch it: 1.4 frames a second, and as low as 0.16 when idle.</p>
+        <p>So Lens stopped judging speed. Any new game frame after your tap means it’s alive. It also re-checks the last frame every quarter second, because a still screen sends only about one frame a second.</p>
+      </div>
+      <div class="heard" role="img" aria-label="Old rule, struck out: under a few frames a second means frozen. New rule: a new frame after your tap means alive.">
+        <p class="note note-box said">a menu that only draws when touched</p>
+        <p class="heard-row"><span>first rule</span><b class="wrong" data-draw>slow = frozen</b></p>
+        <p class="heard-row"><span>the rule now</span><b>tap, new frame = alive</b><svg class="doodle tick" viewBox="0 0 40 32" aria-hidden="true" data-draw><path pathLength="1" d="M4 18 L15 28 L36 4"/></svg></p>
+      </div>
+    </section>
+
+    <!-- 2. Taps -->
+    <section class="story problem" aria-labelledby="p2">
+      <div class="problem-copy">
+        <h2 id="p2">The taps that <mark class="hl" data-draw>went missing</mark></h2>
+        <p>Every clip shows your taps, so a developer can press the same buttons. But reports kept saying “no taps” for moments I knew I’d pressed JUMP.</p>
+        <p>The tracker only followed the first finger on the glass. With a thumb held on the joystick, every tap from the other hand was dropped. Now it follows every finger, one row each.</p>
+      </div>
+      <div class="plays-wrap">
+      <ul class="plays">
+        <li><q>thumb on the joystick</q><svg class="doodle" viewBox="0 0 60 20" aria-hidden="true" data-draw><path pathLength="1" d="M2 11 C 18 5, 36 15, 54 9" marker-end="url(#head)"/></svg><span>finger 1, always followed</span></li>
+        <li><q>tap JUMP</q><svg class="doodle" viewBox="0 0 60 20" aria-hidden="true" data-draw><path pathLength="1" d="M2 11 C 18 5, 36 15, 54 9" marker-end="url(#head)"/></svg><span>finger 2: dropped before, kept now</span></li>
+      </ul>
+      </div>
+    </section>
+
+    <!-- 3. Disconnects -->
+    <section class="story problem" aria-labelledby="p3">
+      <div class="problem-copy">
+        <h2 id="p3">“The phone keeps <mark class="hl" data-draw>disconnecting</mark>”</h2>
+        <p>Lens kept saying “No video from the phone” and never recovered. The phone was fine. Two parts of Lens were both cleaning up old video, and one deleted a file while the other was reading it.</p>
+        <p>That one missing file crashed the recorder quietly. Now it skips a file that vanished, with a test that makes it happen on purpose. Some real drops had a second cause too: the phone sat behind a USB hub, so the advice now is to plug it straight in.</p>
+      </div>
+      <div class="fix">
+        <ol class="looks">
+          <li class="sketch">the recorder lists old clips<small>to keep only the last 30 s</small></li>
+          <li class="sketch">the cleanup deletes one<small>at the same moment</small></li>
+          <li class="sketch">the recorder reads it<small>file gone, the recorder stops</small></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Copy clip -->
+    <section class="story problem" aria-labelledby="p4">
+      <div class="problem-copy">
+        <h2 id="p4">Copy clip worked <mark class="hl" data-draw>4 times in 5</mark></h2>
+        <p>Testers share bugs in Discord, so Lens puts the clip itself on the clipboard. About one time in five the paste came up empty, and the copy had said it worked.</p>
+        <p>On the Mac it now writes the clip straight to the system clipboard, reads it back to check, and tries up to 3 times. In 40 tries afterwards it failed 0 times.</p>
+      </div>
+      <div class="heard" role="img" aria-label="Before: copy said it worked, clipboard was empty about 1 time in 5. Now: write, read back, retry up to 3 times, 0 failures in 40.">
+        <p class="note note-box said">press V, then ⌘V in Discord</p>
+        <p class="heard-row"><span>before</span><b class="wrong" data-draw>“done”, but empty</b></p>
+        <p class="heard-row"><span>now: write, read back, retry</span><b>0 fails in 40</b><svg class="doodle tick" viewBox="0 0 40 32" aria-hidden="true" data-draw><path pathLength="1" d="M4 18 L15 28 L36 4"/></svg></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="close">
+    <h2>Want a dashcam <mark class="hl hl-white" data-draw>for your playtests?</mark></h2>
+    <div class="actions close-actions">
+      <a class="btn btn-ink" href="https://github.com/gyroo-nyo/playtest-lens/releases/latest/download/PlaytestLens-Setup.exe">Download for Windows</a>
+      <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens">Open the repo</a>
+      <a class="btn" href="../#work">See all projects</a>
+    </div>
+    <p class="needs">Needs an Android phone with USB debugging on. On a Mac, install it from the repo with Python 3.10+, adb and ffmpeg. Everything runs on your own computer, free.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Drawn and coded by Deepanshu, 2026.</p>
+</footer>
+</body>
+</html>

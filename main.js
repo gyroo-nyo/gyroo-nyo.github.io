@@ -69,9 +69,9 @@ if (cal) {
 }
 
 // Page change: a yellow sheet sweeps up on one soft curve and the next page's mark comes alive on it:
-// Nova's eyes open, or "Deepanshu" writes itself in. The next page loads under the sheet (a script at the top of
+// Nova's eyes open, or a name writes itself in. The next page loads under the sheet (a script at the top of
 // its body puts the same sheet back before anything paints), the mark finishes there (a glance and a blink,
-// the straw hat dropping on), then the sheet lifts away. Only between zine pages; files and Murmuration open plainly.
+// the straw hat dropping on, an SSS rank stamping on), then the sheet lifts away. Only between zine pages; files and Murmuration open plainly.
 const glide = 'cubic-bezier(.16,1,.3,1)';
 const hat = '<svg class="doodle hat" viewBox="0 0 124 70"><path d="M4 54 C 18 42, 104 40, 120 52 C 106 64, 20 66, 4 54 Z"/><path d="M34 49 C 30 10, 92 6, 90 47"/><path d="M34 41 C 52 36, 72 36, 90 40"/></svg>';
 const zinePages = {
@@ -80,6 +80,13 @@ const zinePages = {
     enter: m => [m.querySelector('.sheet-name').animate({ clipPath: ['inset(-80% 100% -10% -40%)', 'inset(-80% 0 -10% -40%)'] }, { duration: 420, easing: glide, fill: 'backwards' })],
     arrive: m => m.querySelector('.hat').animate([{ translate: '0 -.4em', rotate: '-28deg', opacity: 0 }, { translate: '0 0', rotate: '-6deg', opacity: 1 }], { duration: 380, easing: glide, fill: 'both' }),
     hold: 220,
+  },
+  '/lens/': {
+    mark: '<span class="sheet-lens"><span>Playtest</span><span>Lens</span><b class="rank">SSS</b></span>',
+    enter: m => [...m.querySelectorAll('.sheet-lens>span')].map((s, i) => s.animate({ clipPath: ['inset(-20% 100% -20% 0)', 'inset(-20% 0 -20% 0)'] }, { duration: 300, delay: i * 140, easing: glide, fill: 'backwards' })),
+    // a style-meter rank stamps on as the page lands
+    arrive: m => m.querySelector('.rank').animate([{ scale: 2.4, opacity: 0, rotate: '-20deg' }, { scale: .92, opacity: 1, rotate: '-12deg', offset: .6 }, { scale: 1, opacity: 1, rotate: '-12deg' }], { duration: 360, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' }),
+    hold: 260,
   },
   '/nova/': {
     mark: '<span class="sheet-eyes"><i></i><i></i></span>',
