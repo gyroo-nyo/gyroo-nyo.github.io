@@ -86,7 +86,7 @@ const sheet = label => {
 // The moving edge bows in the middle while it travels and lands flat.
 const cover = (el, e) => { const y = 100 - 100 * e, bow = 16 * Math.sin(Math.PI * e); el.firstChild.firstChild.setAttribute('d', `M0 100V${y}Q50 ${y - bow} 100 ${y}V100Z`); };
 const lift = (el, e) => { const y = 100 - 100 * e, bow = 16 * Math.sin(Math.PI * e); el.firstChild.firstChild.setAttribute('d', `M0 0V${y}Q50 ${y + bow} 100 ${y}V0Z`); };
-const leave = el => tween(1000, e => {
+const leave = el => tween(700, e => {
   lift(el, e);
   el.lastChild.style.transform = `translateY(${-70 * e}px)`;
   el.lastChild.style.opacity = Math.max(0, 1 - e * 2.2);
@@ -101,8 +101,8 @@ const wipe = () => {
 const rise = () => [...document.querySelectorAll('.back, .spread-head .lede, .page-copy > *, .page-art, .hero-copy > *, .hero-art, .launch, .napkin, .lens-board')]
   .filter(el => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
   .forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 22px', '0 0'] },
-    { duration: 900, delay: 280 + i * 80, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
-if (arriving) { wipe(); sessionStorage.removeItem('sheet'); rise(); setTimeout(observeDraw, 520); }
+    { duration: 900, delay: 180 + i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+if (arriving) { wipe(); sessionStorage.removeItem('sheet'); rise(); setTimeout(observeDraw, 380); }
 addEventListener('pageshow', e => { if (e.persisted && document.querySelector('.sheet')) wipe(); });
 if (!reduce) document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
@@ -113,10 +113,10 @@ if (!reduce) document.addEventListener('click', e => {
   sessionStorage.sheet = label;
   let gone = false;
   const go = () => { if (!gone) { gone = true; location.href = a.href; } };
-  tween(800, e => {
+  tween(550, e => {
     cover(el, e);
     el.lastChild.style.transform = `translateY(${40 * (1 - e)}px)`;
     el.lastChild.style.opacity = Math.max(0, e * 2 - 1);
   }).then(go);
-  setTimeout(go, 1400); // in case frames stop (a background tab)
+  setTimeout(go, 1000); // in case frames stop (a background tab)
 });
