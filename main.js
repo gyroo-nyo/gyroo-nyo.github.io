@@ -68,20 +68,35 @@ if (cal) {
   cal.querySelector('.cal-t').textContent = part;
 }
 
-// Page change: a yellow sheet with the next page's name sweeps up over the screen on one soft curve,
-// the next page loads under it, then the sheet lifts away. Only between zine pages; files and Murmuration open plainly.
-const zinePages = { '/': 'Deepanshu', '/nova/': 'Nova' };
+// Page change: a yellow sheet sweeps up on one soft curve and the next page's mark comes alive on it:
+// Nova's eyes open, or "Deepanshu" writes itself in. The next page loads under the sheet (a script at the top of
+// its body puts the same sheet back before anything paints), the mark finishes there (a glance and a blink,
+// the straw hat dropping on), then the sheet lifts away. Only between zine pages; files and Murmuration open plainly.
+const glide = 'cubic-bezier(.16,1,.3,1)';
+const hat = '<svg class="doodle hat" viewBox="0 0 124 70"><path d="M4 54 C 18 42, 104 40, 120 52 C 106 64, 20 66, 4 54 Z"/><path d="M34 49 C 30 10, 92 6, 90 47"/><path d="M34 41 C 52 36, 72 36, 90 40"/></svg>';
+const zinePages = {
+  '/': {
+    mark: `<span class="sheet-name">Deepanshu${hat}</span>`,
+    enter: m => [m.querySelector('.sheet-name').animate({ clipPath: ['inset(-80% 100% -10% -40%)', 'inset(-80% 0 -10% -40%)'] }, { duration: 420, easing: glide, fill: 'backwards' })],
+    arrive: m => m.querySelector('.hat').animate([{ translate: '0 -.4em', rotate: '-28deg', opacity: 0 }, { translate: '0 0', rotate: '-6deg', opacity: 1 }], { duration: 380, easing: glide, fill: 'both' }),
+    hold: 220,
+  },
+  '/nova/': {
+    mark: '<span class="sheet-eyes"><i></i><i></i></span>',
+    enter: m => [...m.querySelectorAll('i')].map(i => i.animate({ scale: ['1 .08', '1 1'] }, { duration: 380, easing: glide, fill: 'backwards' })),
+    arrive: m => m.querySelectorAll('i').forEach(i => i.animate([{ translate: '0 0', scale: '1 1' }, { translate: '-.22em 0', scale: '1 1', offset: .35 }, { translate: '-.22em 0', scale: '1 1', offset: .55 }, { translate: '0 0', scale: '1 .1', offset: .8 }, { translate: '0 0', scale: '1 1' }], { duration: 560, easing: 'cubic-bezier(.45,0,.2,1)' })),
+    hold: 300,
+  },
+};
 const ease = t => t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4; // a slow start, a long glide, a soft landing
 const tween = (ms, frame) => new Promise(done => {
   const t0 = performance.now();
   const tick = now => { const p = Math.min(1, (now - t0) / ms); frame(ease(p)); p < 1 ? requestAnimationFrame(tick) : done(); };
   requestAnimationFrame(tick);
 });
-const sheet = label => {
-  document.body.insertAdjacentHTML('beforeend', `<div class="sheet" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><b></b></div>`);
-  const el = document.body.lastElementChild;
-  el.querySelector('b').textContent = label;
-  return el;
+const sheet = mark => {
+  document.body.insertAdjacentHTML('beforeend', `<div class="sheet" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><b>${mark}</b></div>`);
+  return document.body.lastElementChild;
 };
 // The moving edge bows in the middle while it travels and lands flat.
 const cover = (el, e) => { const y = 100 - 100 * e, bow = 16 * Math.sin(Math.PI * e); el.firstChild.firstChild.setAttribute('d', `M0 100V${y}Q50 ${y - bow} 100 ${y}V100Z`); };
@@ -92,16 +107,18 @@ const leave = el => tween(700, e => {
   el.lastChild.style.opacity = Math.max(0, 1 - e * 2.2);
 }).then(() => el.remove());
 const wipe = () => {
-  const el = document.querySelector('.sheet') || sheet(sessionStorage.sheet || '');
+  const page = zinePages[location.pathname];
+  const el = document.querySelector('.sheet') || sheet(page?.mark || '');
   lift(el, 0);
   document.documentElement.classList.remove('sheet-in');
-  leave(el);
+  if (page) page.arrive(el.lastChild);
+  setTimeout(() => leave(el), page ? page.hold : 0);
 };
 // What the sheet uncovers rises into place in reading order, then the marker marks draw on.
 const rise = () => [...document.querySelectorAll('.back, .spread-head .lede, .page-copy > *, .page-art, .hero-copy > *, .hero-art, .launch, .napkin, .lens-board')]
   .filter(el => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
   .forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 22px', '0 0'] },
-    { duration: 900, delay: 180 + i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    { duration: 900, delay: 180 + i * 70, easing: glide, fill: 'backwards' }));
 if (arriving) { wipe(); sessionStorage.removeItem('sheet'); rise(); setTimeout(observeDraw, 380); }
 addEventListener('pageshow', e => { if (e.persisted && document.querySelector('.sheet')) wipe(); });
 if (!reduce) document.addEventListener('click', e => {
@@ -109,14 +126,16 @@ if (!reduce) document.addEventListener('click', e => {
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target
     || a.origin !== location.origin || a.pathname === location.pathname || !(a.pathname in zinePages)) return;
   e.preventDefault();
-  const label = zinePages[a.pathname], el = sheet(label);
-  sessionStorage.sheet = label;
+  const page = zinePages[a.pathname], el = sheet(page.mark);
+  sessionStorage.sheet = page.mark;
   let gone = false;
   const go = () => { if (!gone) { gone = true; location.href = a.href; } };
+  let entered;
+  el.lastChild.style.visibility = 'hidden'; // the mark waits until the sheet has passed the middle, never over the old page
   tween(550, e => {
     cover(el, e);
     el.lastChild.style.transform = `translateY(${40 * (1 - e)}px)`;
-    el.lastChild.style.opacity = Math.max(0, e * 2 - 1);
-  }).then(go);
-  setTimeout(go, 1000); // in case frames stop (a background tab)
+    if (e >= .5 && !entered) { el.lastChild.style.visibility = ''; entered = Promise.all(page.enter(el.lastChild).map(x => x.finished)); }
+  }).then(() => entered).then(go);
+  setTimeout(go, 1100); // in case frames stop (a background tab)
 });

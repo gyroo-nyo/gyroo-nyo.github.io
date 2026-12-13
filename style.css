@@ -304,13 +304,15 @@ main{overflow-x:clip}
 @media (max-width:759px){.top{padding:4px 18px}.top .mark{display:none}.top nav{flex:1;justify-content:space-between;font-size:1.12rem;gap:8px}.top nav a{padding:13px 2px;background-position:0 72%}}
 @media (max-width:360px){.top{padding:4px 12px}.top nav{font-size:.98rem}}
 
-/* page change: a yellow sheet with the next page's name sweeps up on one soft curve, then lifts away */
+/* page change: a yellow sheet sweeps up on one soft curve, the next page's mark comes alive on it, then it lifts away */
 .sheet{position:fixed;inset:0;z-index:100;pointer-events:none;display:grid;place-items:center}
-.sheet svg{position:absolute;inset:0;width:100%;height:100%}
-.sheet path{fill:var(--yellow)}
-.sheet b,.sheet-in body::after{font:400 clamp(4rem,14vw,11rem)/1 var(--display);text-transform:uppercase;color:var(--ink);letter-spacing:.01em}
-.sheet b{position:relative;will-change:transform,opacity}
-.sheet-in body::after{content:var(--sheet-label,"");position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--yellow)}
+.sheet>svg{position:absolute;inset:0;width:100%;height:100%}
+.sheet>svg path{fill:var(--yellow)}
+.sheet>b{position:relative;font:400 clamp(4rem,14vw,11rem)/1 var(--display);text-transform:uppercase;color:var(--ink);letter-spacing:.01em;will-change:transform,opacity}
+.sheet-name{position:relative;display:block;font-size:clamp(2.6rem,12vw,11rem);padding-left:.45em}
+.sheet .hat{width:1.5em;left:-.55em;top:-.62em;rotate:-6deg;opacity:0}
+.sheet-eyes{display:flex;gap:.62em;font-size:clamp(5.5rem,22vmin,12rem)}
+.sheet-eyes i{display:block;width:.6em;height:.6em;border-radius:50%;background:var(--ink)}
 
 /* project pages (nova/): the spread's own ink runs the whole page */
 .page-hero{padding-top:clamp(20px,4vh,44px)}
