@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deepanshu (gyroo): apps with a character</title>
+<title>Deepanshu Singh Baghel (gyroo) · Mac apps and game QA</title>
 <meta name="description" content="Deepanshu Singh Baghel, a 2nd-year B.Tech CSE student who builds on-device AI tools and native Apple apps: Nova, Playtest Lens, Rook and Murmuration.">
 <meta name="theme-color" content="#fdfcf8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gyroo.dev/">
-<meta property="og:title" content="Deepanshu (gyroo): apps with a character">
+<meta property="og:title" content="Deepanshu Singh Baghel (gyroo) · Mac apps and game QA">
 <meta property="og:description" content="A robot in your MacBook's notch, a dashcam for game testers, a crow with your next move and a flock of starlings. On-device AI tools and native Apple apps by Deepanshu Singh Baghel.">
 <meta property="og:image" content="https://gyroo.dev/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,13 @@
 <script src="main.js" defer></script>
 </head>
 <body>
-<script>if(sessionStorage.sheet){document.documentElement.classList.add('sheet-in');document.body.insertAdjacentHTML('afterbegin','<div class="sheet" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V100H0Z"/></svg><b>'+sessionStorage.sheet+'</b></div>')}</script>
+<script>
+try {
+  if (sessionStorage.sheet === location.pathname && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.documentElement.classList.add('sheet-in');
+  sessionStorage.removeItem('sheet');
+} catch { /* Navigation also works without storage. */ }
+</script>
 <svg class="defs" aria-hidden="true" focusable="false">
   <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
   <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
@@ -43,12 +49,13 @@
   <section class="hero">
     <div class="hero-copy">
       <h1>I put a <mark class="hl" data-draw>robot in your MacBook’s notch.</mark></h1>
-      <p class="lede">I’m Deepanshu (gyroo), a 2nd-year CSE student at Galgotias and a part-time QA Analyst at Super Fusion Games. Looking for an iOS/macOS or on-device AI internship.</p>
+      <p class="lede">I’m Deepanshu, a QA analyst at Super Fusion Games. I built Nova to understand my Hinglish and Playtest Lens to capture bugs as I play.</p>
       <div class="actions">
-        <span class="cta"><a class="btn btn-yellow" href="#work">See all four <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a><svg class="doodle ticks" viewBox="0 0 30 40" aria-hidden="true"><path d="M6 10 L20 3 M8 20 L26 19 M6 30 L20 37"/></svg></span>
-        <a class="btn" href="https://github.com/gyroo-nyo/nova/releases/latest/download/Nova-0.1.0.dmg">Try Nova (Mac)</a>
+        <span class="cta"><a class="btn btn-yellow" href="#work">See my work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a><svg class="doodle ticks" viewBox="0 0 30 40" aria-hidden="true"><path d="M6 10 L20 3 M8 20 L26 19 M6 30 L20 37"/></svg></span>
+        <a class="btn" href="https://github.com/gyroo-nyo/nova/releases/latest/download/Nova-0.1.0.dmg" aria-label="Try Nova (Mac) — download DMG">Try Nova (Mac) <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
         <a class="btn" href="deepanshu-resume.pdf">Resume (PDF)</a>
       </div>
+      <p class="availability">Looking for an iOS, macOS or on-device AI internship. <a href="mailto:deepanshubaghel2410@gmail.com">Email me</a></p>
     </div>
 
     <div class="hero-art">
@@ -58,7 +65,7 @@
         <video src="media/nova-moods.mp4" poster="media/nova-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Nova's moods: grooving, listening, thinking, a thumbs up, asleep"></video>
         <button class="pause" type="button" aria-label="Pause Nova's film">Pause</button>
       </figure>
-      <p class="note margin amber">he plays the best album,<br>from track 1</p>
+      <p class="note margin amber">he starts at track one</p>
     </div>
   </section>
 
@@ -108,13 +115,13 @@
         <p class="note margin pen">the robot is the whole interface. no voice, four tiny sounds.</p>
         <dl>
           <div><dt>Built with</dt><dd>Swift 6, macOS 26+, on-device models</dd></div>
-          <div><dt>Status</dt><dd>Works today. About 7,800 lines of Swift, 174 tests, CI on every push</dd></div>
-          <div><dt>Hard part</dt><dd>A wake-word matcher built from real mishearings: it answers “Nurva” but ignores “never” and “supernova”</dd></div>
+          <div><dt>Status</dt><dd>Available for Mac. 174 tests run on every push.</dd></div>
+          <div><dt>Hard part</dt><dd>I tuned the wake word using real mishearings. Nova answers to “Nurva” but ignores “never” and “supernova”.</dd></div>
         </dl>
         <p class="note margin pen take-this">it’s dangerous to go alone. take this.</p>
         <a class="btn" href="https://github.com/gyroo-nyo/nova/releases/latest/download/Nova-0.1.0.dmg">Download for Mac</a>
         <a class="btn" href="https://github.com/gyroo-nyo/Nova">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn" href="nova/">How I built it <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="nova/">How I built Nova <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
   </section>
@@ -123,7 +130,7 @@
   <section class="spread" id="lens" style="--hl:#6a82ff; --pen:#2f4fe0">
     <header class="spread-head" data-draw>
       <h2>Playtest Lens</h2>
-      <p class="lede">A dashcam for game testers. Plug in an Android phone and play. It keeps the last 30 seconds of screen, touches and logs, and turns every bug into a report you can paste into Jira or GitHub. I built it for my QA job at Super Fusion Games and tuned it on real test sessions of their live game, GFL.</p>
+      <p class="lede">A bug can disappear before I hit record. So I built a dashcam for Android games. Press F8 and it saves a 15-second clip starting 12 seconds before the keypress, along with taps, logs and a draft report for Jira or GitHub.</p>
     </header>
 
     <div class="lens-board">
@@ -155,11 +162,12 @@
       <div class="facts">
         <dl>
           <div><dt>Built with</dt><dd>Python, adb, ffmpeg. Mac and Windows</dd></div>
-          <div><dt>Status</dt><dd>Phases 1–4 of 6 built. 74 tests, CI on 3 systems, 0 false alarms on 1,120 real game frames</dd></div>
+          <div><dt>Status</dt><dd>74 tests, with continuous integration on three operating systems.</dd></div>
+          <div><dt>Hard part</dt><dd>A black loading screen can look like a glitch. I tuned the missing-texture check to look for magenta instead. It raised no false alarms on 1,120 game frames.</dd></div>
         </dl>
         <p class="note margin pen rank-note">bug hunt style rank <mark class="hl" data-draw>SSS</mark></p>
         <a class="btn" href="https://github.com/gyroo-nyo/playtest-lens">Open the repo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn" href="lens/">How I built it <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="lens/">How I built Lens <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
   </section>
@@ -217,7 +225,7 @@
           <p class="todo">Walk, no phone</p>
         </div>
         <p class="hint"><span class="by-mouse">reach for</span><span class="by-touch">tap</span> the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
-        <div class="card" id="rook-card">
+        <div class="card" id="rook-card" aria-hidden="true">
           <p class="card-k">Next move</p>
           <p>Two-pointer problem #3, then tick it off.</p>
           <p class="card-s">sample quest</p>
@@ -251,10 +259,10 @@
 
   <section class="about" id="about">
     <div class="sketch about-note">
-      <h2><svg class="doodle hat" viewBox="0 0 124 70" aria-hidden="true" data-draw><path pathLength="1" d="M4 54 C 18 42, 104 40, 120 52 C 106 64, 20 66, 4 54 Z"/><path pathLength="1" d="M34 49 C 30 10, 92 6, 90 47"/><path pathLength="1" d="M34 41 C 52 36, 72 36, 90 40"/></svg>Hi, I’m Deepanshu</h2>
+      <h2><svg class="doodle hat" viewBox="0 0 124 70" aria-hidden="true" data-draw><path pathLength="1" d="M4 54 C 18 42, 104 40, 120 52 C 106 64, 20 66, 4 54 Z"/><path pathLength="1" d="M34 49 C 30 10, 92 6, 90 47"/><path pathLength="1" d="M34 41 C 52 36, 72 36, 90 40"/></svg>Hi, I’m Deepanshu Singh Baghel</h2>
       <p>I’m a 2nd-year B.Tech CSE (AI/ML) student at Galgotias University, and a part-time QA Analyst at Super Fusion Games, where I test <a href="https://apps.apple.com/us/app/gfl-gridiron-football/id6747456957">GFL: Gridiron Football</a>, a live iOS game, before every update.</p>
-      <p>I like software that is small, runs on your own machine and feels a little alive. Most of what I build is in Swift for the Mac, with on-device models doing the thinking, and a tested core under the charm.</p>
-      <p>I’m looking for an internship or a junior role where I can build things people actually open every day.</p>
+      <p>I like giving small pieces of software a personality. Nova takes off his headphones when I speak. Rook brings me one task from my notes. Both run on my Mac, and I wrote them in Swift.</p>
+      <p>I’m looking for an internship or junior role building iOS apps, Mac apps or on-device AI tools.</p>
     </div>
   </section>
 

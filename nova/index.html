@@ -19,7 +19,13 @@
 <script src="nova.js" defer></script>
 </head>
 <body class="page" style="--hl:#f5b43c; --pen:#a8650a; --mark:#f5b43c">
-<script>if(sessionStorage.sheet){document.documentElement.classList.add('sheet-in');document.body.insertAdjacentHTML('afterbegin','<div class="sheet" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100V100H0Z"/></svg><b>'+sessionStorage.sheet+'</b></div>')}</script>
+<script>
+try {
+  if (sessionStorage.sheet === location.pathname && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.documentElement.classList.add('sheet-in');
+  sessionStorage.removeItem('sheet');
+} catch { /* Navigation also works without storage. */ }
+</script>
 <svg class="defs" aria-hidden="true" focusable="false">
   <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
   <filter id="tear"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>

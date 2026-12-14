@@ -8,8 +8,11 @@ const io = new IntersectionObserver(entries => {
   for (const e of entries) {
     const el = e.target;
     if (el.tagName === 'VIDEO') {
-      if (el.dataset.paused) continue;
-      e.isIntersecting ? el.play().catch(() => {}) : el.pause();
+      if (!e.isIntersecting || e.intersectionRatio < .35) {
+        if (!el.paused) { el.dataset.offscreen = '1'; el.pause(); }
+      } else if (!el.dataset.paused) {
+        el.play().catch(() => {});
+      }
     } else if (e.isIntersecting) {
       el.classList.add('drawn');
       io.unobserve(el);
@@ -32,7 +35,7 @@ document.querySelectorAll('.film').forEach(fig => {
   video.addEventListener('play', sync);
   video.addEventListener('pause', sync);
   btn.addEventListener('click', () => {
-    if (video.paused) { delete video.dataset.paused; video.play(); }
+    if (video.paused) { delete video.dataset.paused; video.play().catch(sync); }
     else { video.dataset.paused = '1'; video.pause(); }
   });
   if (reduce) { video.removeAttribute('autoplay'); video.pause(); video.dataset.paused = '1'; }
@@ -45,13 +48,28 @@ const edge = document.querySelector('.edge');
 edge?.addEventListener('click', () => {
   const open = edge.getAttribute('aria-expanded') !== 'true';
   edge.setAttribute('aria-expanded', open);
+  edge.toggleAttribute('data-dismissed', !open);
+  document.getElementById('rook-card').setAttribute('aria-hidden',String(!open));
   edge.querySelector('.sr').textContent = open ? 'Hide Rook' : 'Show Rook';
 });
+
+for (const event of ['pointerleave','blur']) {
+  edge?.addEventListener(event, () => {
+    if (!edge.matches(':hover,:focus-visible')) edge.removeAttribute('data-dismissed');
+  });
+}
 
 // Launch film starts muted when scrolled to (browsers block autoplay with sound); controls unmute it.
 // Quiet "sound on" pill; hides once the film has sound, whichever control unmuted it.
 const launch = document.querySelector('.launch video'), unmute = document.querySelector('.unmute');
 if (launch) {
+  // A manual pause must survive scrolling away and returning.
+  launch.addEventListener('pause', () => {
+    if (!launch.dataset.offscreen) launch.dataset.paused = '1';
+    delete launch.dataset.offscreen;
+  });
+  launch.addEventListener('play', () => { delete launch.dataset.paused; });
+  launch.addEventListener('ended', () => { launch.dataset.paused = '1'; });
   if (!reduce) io.observe(launch);
   unmute.addEventListener('click', () => { launch.muted = false; launch.play().catch(() => {}); });
   launch.addEventListener('volumechange', () => { unmute.hidden = !launch.muted; });
@@ -126,15 +144,19 @@ const rise = () => [...document.querySelectorAll('.back, .spread-head .lede, .pa
   .filter(el => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
   .forEach((el, i) => el.animate({ opacity: [0, 1], translate: ['0 22px', '0 0'] },
     { duration: 900, delay: 180 + i * 70, easing: glide, fill: 'backwards' }));
-if (arriving) { wipe(); sessionStorage.removeItem('sheet'); rise(); setTimeout(observeDraw, 380); }
+if (arriving) {
+  const target = zinePages[location.pathname];
+  if (target) sheet(target.mark);
+  wipe(); rise(); setTimeout(observeDraw, 380);
+}
 addEventListener('pageshow', e => { if (e.persisted && document.querySelector('.sheet')) wipe(); });
 if (!reduce) document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target
     || a.origin !== location.origin || a.pathname === location.pathname || !(a.pathname in zinePages)) return;
+  try { sessionStorage.sheet = a.pathname; } catch { return; }
   e.preventDefault();
   const page = zinePages[a.pathname], el = sheet(page.mark);
-  sessionStorage.sheet = page.mark;
   let gone = false;
   const go = () => { if (!gone) { gone = true; location.href = a.href; } };
   let entered;

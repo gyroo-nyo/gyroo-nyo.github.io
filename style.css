@@ -80,20 +80,24 @@ button.btn{background:transparent;border:0;cursor:pointer}
 .taped::after{top:-11px;right:10%;transform:rotate(5deg)}
 .tilt-r{rotate:1.4deg}.tilt-l{rotate:-1.1deg}
 .film video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#111}
+.pause,.unmute,.btn{min-height:44px}
 .pause{position:absolute;right:20px;bottom:20px;z-index:2;font:600 .95rem var(--hand);font-variation-settings:"INFM" 100;padding:.35em .9em;border:0;border-radius:99px;background:rgba(253,252,248,.92);color:var(--ink);cursor:pointer}
 .pause:hover{background:var(--yellow)}
 
 /* HERO */
 .hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:var(--gap);align-items:center;padding:clamp(16px,3vh,40px) var(--gap) clamp(28px,5vh,56px);max-width:1440px;margin:0 auto}
 .hero h1{font-size:clamp(3rem,6.1vw,6rem);line-height:.98}
-.hero .lede{max-width:44ch;margin:1.1em 0 1.5em;color:var(--soft);font-size:1.18rem}
+.hero .lede{max-width:44ch;margin:1em 0 1.3em;color:var(--soft);font-size:1.18rem}
+.availability{margin:1.4rem 0 0;max-width:43ch;font-size:1rem;color:var(--soft);text-wrap:pretty}
+.availability a{display:inline-block;color:#0b6e62;font-weight:700;white-space:nowrap}
+.availability a:hover,.availability a:focus-visible{background:var(--yellow);color:var(--ink)}
 .cta{position:relative;display:inline-flex;align-items:center}
 .ticks{width:22px;height:30px;margin-left:10px}
 .actions{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
-.hero-art{position:relative;padding:92px 0 40px}
+.hero-art{position:relative;padding:92px 0 0}
 .say{position:absolute;top:0;left:-4%;rotate:-3deg;font-size:1.25rem;z-index:3}
 .arrow-say{position:absolute;top:40px;left:52%;width:82px;height:90px;z-index:3}
-.hero-art .margin{position:absolute;right:2%;bottom:-6px;rotate:-2deg;text-align:right}
+.hero-art .margin{margin:1.45rem 2% 0 auto;rotate:-2deg;text-align:right;width:fit-content}
 
 /* CONTENTS */
 .contents{max-width:1240px;margin:0 auto;padding:12px var(--gap) clamp(48px,9vh,110px)}
@@ -125,7 +129,7 @@ dt{font:400 1.2rem/1.4 var(--display);text-transform:uppercase}
 dd{margin:0}
 
 .launch{max-width:960px;position:relative}
-.unmute{position:absolute;top:30px;right:28px;z-index:2;font:600 .85rem var(--hand);font-variation-settings:"INFM" 100;padding:.3em .8em;border:0;border-radius:99px;background:rgba(253,252,248,.55);color:var(--ink);opacity:.7;cursor:pointer;transition:opacity .2s,background .2s}
+.unmute{position:absolute;top:30px;right:28px;z-index:2;font:600 .85rem var(--hand);font-variation-settings:"INFM" 100;padding:.3em .8em;border:0;border-radius:99px;background:rgba(253,252,248,.94);color:var(--ink);opacity:1;cursor:pointer;transition:opacity .2s,background .2s}
 .unmute:hover,.unmute:focus-visible{opacity:1;background:var(--yellow)}
 .unmute[hidden]{display:none}
 .launch video{width:100%;height:auto;aspect-ratio:16/9;background:#111}
@@ -177,16 +181,16 @@ dd{margin:0}
 .edge{position:absolute;right:0;top:34%;width:150px;height:200px;padding:0;border:0;background:none;cursor:pointer}
 .edge::after{content:"";position:absolute;right:0;top:20%;width:4px;height:60%;background:#e0313c;border-radius:2px;transition:opacity .6s var(--ease)}
 .edge img{position:absolute;right:-6px;top:-30px;height:250px;width:auto;translate:110% 0;transition:translate .9s var(--ease)}
-.edge:hover img,.edge:focus-visible img,.edge[aria-expanded="true"] img{translate:0 0}
-.edge:hover::after,.edge:focus-visible::after,.edge[aria-expanded="true"]::after{opacity:0}
+.edge:not([data-dismissed]):is(:hover,:focus-visible) img,.edge[aria-expanded="true"] img{translate:0 0}
+.edge:not([data-dismissed]):is(:hover,:focus-visible)::after,.edge[aria-expanded="true"]::after{opacity:0}
 .card{position:absolute;right:150px;top:56%;width:min(58%,15rem);padding:16px 18px;border-radius:10px;background:#f4f0e6;color:var(--ink);opacity:0;translate:0 10px;transition:opacity .7s var(--ease) .25s,translate .7s var(--ease) .25s;box-shadow:0 14px 30px -10px rgba(0,0,0,.6)}
 .card p{margin:0}
 .card-k{font:400 1.3rem var(--display);text-transform:uppercase;color:#a31b25}
 .card-s{font-size:.85rem;color:var(--soft);margin-top:6px!important}
-.screen:has(.edge:hover) .card,.screen:has(.edge:focus-visible) .card,.screen:has(.edge[aria-expanded="true"]) .card{opacity:1;translate:0 0}
+.screen:has(.edge:not([data-dismissed]):is(:hover,:focus-visible)) .card,.screen:has(.edge[aria-expanded="true"]) .card{opacity:1;translate:0 0}
 .hint{position:absolute;right:30px;bottom:18px;margin:0;display:flex;align-items:center;gap:6px;font:500 1rem var(--hand);color:var(--night-ink);opacity:.8;transition:opacity .4s var(--ease)}
 .hint svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;rotate:-35deg}
-.screen:has(.edge:hover) .hint,.screen:has(.edge:focus-visible) .hint,.screen:has(.edge[aria-expanded="true"]) .hint{opacity:0}
+.screen:has(.edge:not([data-dismissed]):is(:hover,:focus-visible)) .hint,.screen:has(.edge[aria-expanded="true"]) .hint{opacity:0}
 .poses{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;display:flex;justify-content:center;gap:clamp(20px,5vw,72px)}
 .poses li{display:grid;justify-items:center;gap:6px}
 .poses img{height:170px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
@@ -206,7 +210,7 @@ dd{margin:0}
 .close h2{font-size:clamp(2.6rem,6vw,5.4rem);max-width:16ch}
 .night .btn{color:var(--night-ink);margin-top:26px}
 .close-actions{justify-content:center}
-.mail{margin:-14px 0 0;font-size:1.05rem;user-select:all}
+.mail{overflow-wrap:anywhere;margin:-14px 0 0;font-size:1.05rem;user-select:all}
 .foot{padding:28px var(--gap);text-align:center;font-size:.95rem;color:var(--soft)}
 .foot p{margin:0}
 
@@ -303,9 +307,11 @@ main{overflow-x:clip}
 @media (max-width:560px){.job-note{grid-template-columns:1fr}.job-icon{width:108px}.top .nav-about{display:none}}
 /* phone nav: the hero already says the name, so the wordmark steps aside and the links get the full row and thumb-sized targets */
 @media (max-width:759px){.top{padding:4px 18px}.top .mark{display:none}.top nav{flex:1;justify-content:space-between;font-size:1.12rem;gap:8px}.top nav a{padding:13px 2px;background-position:0 72%}}
-@media (max-width:360px){.top{padding:4px 12px}.top nav{font-size:.98rem}}
+@media (max-width:360px){.top{padding:4px 12px}.top nav{font-size:.9rem;gap:4px}}
 
 /* page change: a yellow sheet sweeps up on one soft curve, the next page's mark comes alive on it, then it lifts away */
+.sheet-in body::before{content:"";position:fixed;inset:0;background:var(--yellow);z-index:99;pointer-events:none;animation:uncover 0s 1.5s forwards}
+@keyframes uncover{to{visibility:hidden}}
 .sheet{position:fixed;inset:0;z-index:100;pointer-events:none;display:grid;place-items:center}
 .sheet>svg{position:absolute;inset:0;width:100%;height:100%}
 .sheet>svg path{fill:var(--yellow)}
@@ -495,3 +501,28 @@ kbd{font:600 .8em var(--hand);padding:1px 7px;margin-left:6px;border:2px solid c
 @media (max-width:560px){.cam-strip{height:52px}.cam-cells{gap:2px}.cam-folder{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cam-clip{transition:none}.cam-folder:not([hidden]){animation:none}}
 
+
+
+/* Keep the app download beside Work and let the resume take its own line on phones. */
+@media(max-width:560px){
+  .hero .actions{display:grid;grid-template-columns:1fr 1fr}
+  .hero .actions .btn{justify-content:center;width:100%;padding-inline:.25em}
+  .hero .actions>a:last-child{grid-column:1/-1}
+  .hero .actions>a svg{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:clamp(2.1rem,11.6vw,3.55rem)}
+  .hero .lede{font-size:1.06rem;line-height:1.5}
+  .hero .actions{gap:14px}
+  .hero .btn{font-size:clamp(1rem,4.15vw,1.22rem);padding-inline:.65em}
+  .hero .ticks{display:none}
+  .hero .availability{font-size:.94rem}
+  .availability a{padding-block:8px;margin-block:-8px}
+  .contents img{width:58px;height:36px}
+  .contents b{font-size:clamp(1.2rem,6.2vw,1.7rem)}
+}
+@media(max-width:360px){
+  .hero-art{padding-top:102px}
+  .hero .actions{grid-template-columns:1fr}
+  .hero .cta,.hero .btn{width:100%;justify-content:center}
+}
