@@ -88,9 +88,6 @@ button.btn{background:transparent;border:0;cursor:pointer}
 .hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:var(--gap);align-items:center;padding:clamp(16px,3vh,40px) var(--gap) clamp(28px,5vh,56px);max-width:1440px;margin:0 auto}
 .hero h1{font-size:clamp(3rem,6.1vw,6rem);line-height:.98}
 .hero .lede{max-width:44ch;margin:1em 0 1.3em;color:var(--soft);font-size:1.18rem}
-.availability{margin:1.4rem 0 0;max-width:43ch;font-size:1rem;color:var(--soft);text-wrap:pretty}
-.availability a{display:inline-block;color:#0b6e62;font-weight:700;white-space:nowrap}
-.availability a:hover,.availability a:focus-visible{background:var(--yellow);color:var(--ink)}
 .cta{position:relative;display:inline-flex;align-items:center}
 .ticks{width:22px;height:30px;margin-left:10px}
 .actions{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
@@ -516,8 +513,6 @@ kbd{font:600 .8em var(--hand);padding:1px 7px;margin-left:6px;border:2px solid c
   .hero .actions{gap:14px}
   .hero .btn{font-size:clamp(1rem,4.15vw,1.22rem);padding-inline:.65em}
   .hero .ticks{display:none}
-  .hero .availability{font-size:.94rem}
-  .availability a{padding-block:8px;margin-block:-8px}
   .contents img{width:58px;height:36px}
   .contents b{font-size:clamp(1.2rem,6.2vw,1.7rem)}
 }
