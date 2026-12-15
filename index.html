@@ -74,7 +74,7 @@ try {
       <li><a href="#nova"><img src="media/nova-poster.jpg" alt="" width="96" height="54"><b>Nova</b><i></i><span>a robot in your notch</span></a></li>
       <li><a href="#lens"><img src="media/lens-poster.jpg" alt="" width="96" height="54"><b>Playtest Lens</b><i></i><span>a dashcam for game testers</span></a></li>
       <li><a href="#rook"><img class="navy" src="media/rook-profile.png" alt="" width="96" height="54"><b>Rook</b><i></i><span>a crow with your next move</span></a></li>
-      <li><a href="#murmuration"><img src="media/murmuration-poster.jpg" alt="" width="96" height="54"><b>Murmuration</b><i></i><span>starlings you can scare</span></a></li>
+      <li><a href="#murmuration"><img src="media/murmuration-poster.jpg" alt="" width="96" height="54"><b>Murmuration</b><i></i><span>you play as the flock</span></a></li>
     </ol>
   </nav>
 
@@ -242,17 +242,58 @@ try {
   <section class="spread" id="murmuration" style="--hl:linear-gradient(90deg,#f7b36b,#ef8f86 55%,#c39bd0); --pen:#7a3d6b">
     <header class="spread-head" data-draw>
       <h2>Murmuration</h2>
-      <p class="note pen wind">wind’s howling.</p>
-      <p class="lede">A game I’m building where you are a flock of starlings. The first piece works: a live flock where every bird watches its seven nearest neighbours. Move your cursor, or drag a finger, and be the falcon.</p>
+      <p class="lede">I made a wordless Mac game where you’re a murmuration of starlings. From dawn to dawn, you keep one lost fledgling safe. Draw in the sky and thousands of birds fly into your shape. Each shape is a real physical body.</p>
     </header>
-    <figure class="taped live tilt-r">
-      <iframe src="murmuration/" title="Murmuration: a live flock of starlings at dusk" loading="lazy"></iframe>
-    </figure>
-    <div class="live-foot">
-      <p class="note pen">4,000 birds by default, up to 8,000, running in your browser right now</p>
-      <a class="btn" href="murmuration/">Open it full screen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+
+    <div class="cols" style="align-items:center">
+      <figure class="taped tilt-l">
+        <img src="media/murmuration-giant.jpg" alt="Thousands of starlings form one giant bird with wings spread around a white fledgling in the pink sky." width="1400" height="714" style="height:auto">
+      </figure>
+      <div class="facts">
+        <p class="note pen" style="rotate:-1.5deg">3,000 to 4,000 birds. Each one watches just its 7 nearest neighbours.</p>
+        <dl>
+          <div><dt>10 shapes</dt><dd>Wall, rod, arrow, gun, cup, umbrella, ring, spiral, hook and giant.</dd></div>
+          <div><dt>8 chapters</dt><dd>You face 13 threats and the weather. Wordless cutscenes tell the story.</dd></div>
+        </dl>
+      </div>
     </div>
-    <p class="tbc" data-draw><svg class="doodle" viewBox="0 0 250 60" aria-hidden="true" data-draw><path pathLength="1" d="M6 30 L40 6 L40 16 L244 13 L246 47 L40 44 L40 54 Z"/></svg><span>To be continued</span></p>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:36px 24px;margin:clamp(44px,7vh,72px) 0">
+      <figure class="taped tilt-r" style="flex:1 1 16rem;min-width:0">
+        <img src="media/murmuration-reedbed.jpg" alt="A blue egg cracks in a nest among the reeds as the sun rises over the lake." width="1400" height="714" loading="lazy" style="height:auto">
+      </figure>
+      <figure class="taped tilt-l" style="flex:1 1 16rem;min-width:0">
+        <img src="media/murmuration-spiral.jpg" alt="The flock curls into a tight spiral around the fledgling above a lone tree." width="1400" height="870" loading="lazy" style="height:auto">
+      </figure>
+      <figure class="taped tilt-r" style="flex:1 1 16rem;min-width:0">
+        <img src="media/murmuration-ring.jpg" alt="Starlings form a ring on the moonlit lake with the fledgling floating in the middle." width="1400" height="714" loading="lazy" style="height:auto">
+      </figure>
+    </div>
+
+    <div class="cols" style="align-items:center;row-gap:36px">
+      <div>
+        <h3>Making Murmuration</h3>
+        <dl>
+          <div><dt>Art &amp; sound</dt><dd>All made in code, with no external assets.</dd></div>
+          <div><dt>On a Mac</dt><dd>60 fps running full screen on the Retina display of an M2 MacBook Air.</dd></div>
+          <div><dt>Tests</dt><dd>63 automated tests.</dd></div>
+        </dl>
+        <p>I also made a shorter edition for the Swift Student Challenge.</p>
+        <p>The idea was mine. I designed and directed the game with Claude (Anthropic). Astra, an AI coding agent, wrote the code.</p>
+
+        <h3 style="margin-top:36px">Try my first prototype</h3>
+        <p class="note pen">Here you’re the falcon. Move your cursor or drag a finger to scatter the flock.</p>
+      </div>
+      <div>
+        <figure class="taped live tilt-r">
+          <iframe src="murmuration/" title="Murmuration’s first browser prototype, where you steer the falcon" loading="lazy" style="height:clamp(360px,46vh,440px)"></iframe>
+        </figure>
+        <div class="live-foot">
+          <a class="btn" href="murmuration/" aria-label="Open full screen, Murmuration prototype">Open full screen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <p class="tbc" data-draw><svg class="doodle" viewBox="0 0 250 60" aria-hidden="true" data-draw><path pathLength="1" d="M6 30 L40 6 L40 16 L244 13 L246 47 L40 44 L40 54 Z"/></svg><span style="font-size:min(1.9rem,7vw)">To be continued</span></p>
   </section>
 
 
