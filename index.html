@@ -190,14 +190,14 @@ try {
   </section>
 
   <!-- ROOK -->
-  <section class="spread" id="rook" style="--hl:#b3202a; --pen:#b3202a">
+  <section class="spread" id="rook" style="--hl:#e86870; --pen:#b3202a">
     <header class="spread-head" data-draw>
-      <h2>Rook<svg class="doodle menace" viewBox="0 0 150 70" aria-hidden="true" data-draw><path pathLength="1" d="M8 30 H34 V58 H8 M37 20 L40 27 M43 17 L46 24"/><path pathLength="1" d="M58 22 H88 V54 H58 M91 11 L94 19 M98 8 L101 16"/><path pathLength="1" d="M110 12 H144 V48 H110 M147 0 L150 9 M154 -3 L157 6"/></svg></h2>
+      <h2>Rook</h2>
       <p class="lede">Questline is a day planner for your Mac that turns your Obsidian to-do note into quests. Rook, its crow messenger, waits tucked into the right edge of your screen and hands you the one next move.</p>
     </header>
 
-    <div class="night">
-      <div class="night-copy">
+    <div class="cols rook-cols">
+      <div class="rook-copy">
         <p class="cal"><span class="cal-d">12/12</span><span class="cal-w">Sat</span><span class="cal-t">after school</span></p>
         <p>Only a thin crimson line shows on the edge. Reach for it, or tap it, and his tab slides out. Try it here.</p>
         <ul>
@@ -211,31 +211,49 @@ try {
         </dl>
         <a class="btn" href="https://github.com/gyroo-nyo/questline">Open the repo (Questline) <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
-      <div class="screen" aria-label="A screen with Rook's edge tab">
-        <button class="edge" type="button" aria-expanded="false" aria-controls="rook-card">
-          <span class="sr">Show Rook</span>
-          <img src="media/rook-window.png" alt="Rook peeking from the screen edge" width="146" height="297">
-        </button>
-        <div class="vault" aria-hidden="true">
-          <p class="vault-t">2026-12-06.md <span>sample note</span></p>
-          <p class="vault-h">Today’s 3</p>
-          <p class="todo">Two-pointer problem #3</p>
-          <p class="todo">Read Nova’s wake-word code</p>
-          <p class="todo">Walk, no phone</p>
+      <figure class="taped rook-frame tilt-r">
+        <div class="screen" aria-label="A screen with Rook's edge tab">
+          <button class="edge" type="button" aria-expanded="false" aria-controls="rook-card">
+            <span class="sr">Show Rook</span>
+            <img src="media/rook-window.png" alt="Rook peeking from the screen edge" width="146" height="297">
+          </button>
+          <div class="vault" aria-hidden="true">
+            <p class="vault-t">2026-12-06.md <span>sample note</span></p>
+            <p class="vault-h">Today’s 3</p>
+            <p class="todo">Two-pointer problem #3</p>
+            <p class="todo">Read Nova’s wake-word code</p>
+            <p class="todo">Walk, no phone</p>
+          </div>
+          <p class="hint"><span class="by-mouse">reach for</span><span class="by-touch">tap</span> the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+          <div class="card" id="rook-card" aria-hidden="true">
+            <p class="card-k">Next move</p>
+            <p>Two-pointer problem #3, then tick it off.</p>
+            <p class="card-s">sample quest</p>
+          </div>
         </div>
-        <p class="hint"><span class="by-mouse">reach for</span><span class="by-touch">tap</span> the red line <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
-        <div class="card" id="rook-card" aria-hidden="true">
-          <p class="card-k">Next move</p>
-          <p>Two-pointer problem #3, then tick it off.</p>
-          <p class="card-s">sample quest</p>
-        </div>
-      </div>
-      <ul class="poses">
-        <li><img src="media/rook-profile.png" alt="Rook standing side-on" width="322" height="336"><span>waits</span></li>
-        <li><img src="media/rook-walk.png" alt="Rook walking" width="293" height="341"><span>walks over</span></li>
-        <li><img src="media/rook-vanish.png" alt="Rook taking off" width="315" height="342"><span>gone</span></li>
-      </ul>
+      </figure>
     </div>
+
+    <ul class="poses">
+      <li>
+        <figure class="taped tilt-r">
+          <img src="media/rook-profile.png" alt="Rook standing side-on" width="322" height="336" loading="lazy">
+          <figcaption>waits</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure class="taped tilt-l">
+          <img src="media/rook-walk.png" alt="Rook walking" width="293" height="341" loading="lazy">
+          <figcaption>walks over</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure class="taped tilt-r">
+          <img src="media/rook-vanish.png" alt="Rook taking off" width="315" height="342" loading="lazy">
+          <figcaption>gone</figcaption>
+        </figure>
+      </li>
+    </ul>
   </section>
 
   <!-- MURMURATION -->
