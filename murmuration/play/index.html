@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Murmuration — Web Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #18192c;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #fff5d6;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #ui {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(18px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+    }
+    #hud {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 245, 214, 0.88);
+      text-shadow: 0 1px 8px rgba(10, 12, 24, 0.7);
+    }
+    #hud.visible { opacity: 1; }
+    #feathers {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+    .feather-pip {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .feather-pip.lost {
+      opacity: 0.32;
+    }
+    #hud-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    #mute-btn {
+      pointer-events: auto;
+      background: rgba(15, 18, 33, 0.35);
+      border: 1px solid rgba(255, 245, 214, 0.25);
+      color: rgba(255, 245, 214, 0.85);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    #mute-btn:hover {
+      background: rgba(15, 18, 33, 0.6);
+      border-color: rgba(255, 245, 214, 0.55);
+    }
+    #title-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: min(13vh, 108px);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.7s ease;
+    }
+    #title-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #title-overlay h1 {
+      font-weight: 400;
+      font-size: clamp(44px, 7.2vw, 88px);
+      letter-spacing: 0.03em;
+      color: #fff6dc;
+      text-shadow: 0 2px 26px rgba(15, 18, 33, 0.45);
+    }
+    #title-sub {
+      position: fixed;
+      bottom: max(64px, calc(6vh + 28px));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255, 246, 220, 0.65);
+      text-shadow: 0 1px 10px rgba(15, 18, 33, 0.6);
+    }
+    #title-prompt {
+      position: fixed;
+      bottom: max(36px, 6vh);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 246, 220, 0.9);
+      text-shadow: 0 1px 12px rgba(10, 12, 24, 0.8);
+    }
+    #chapter-banner {
+      position: fixed;
+      top: min(14vh, 118px);
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing: 0.08em;
+      color: #fff5d6;
+      text-shadow: 0 2px 18px rgba(10, 12, 24, 0.65);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    #advice {
+      margin-bottom: max(10px, 1.5vh);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(14px, 2.1vw, 19px);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: rgba(255, 246, 220, 0.92);
+      text-shadow: 0 1px 12px rgba(10, 12, 24, 0.88);
+      text-align: center;
+      min-height: 26px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #advice.visible { opacity: 1; }
+    #end-card {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(18, 22, 40, 0.34), rgba(14, 16, 30, 0.62));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    #end-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #end-card h2 {
+      font-weight: 400;
+      font-size: clamp(26px, 4.2vw, 44px);
+      line-height: 1.25;
+      color: #fff6dc;
+      text-shadow: 0 2px 24px rgba(10, 12, 24, 0.6);
+      max-width: 680px;
+    }
+    #end-stats {
+      margin-top: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(13px, 1.8vw, 16px);
+      letter-spacing: 0.06em;
+      color: rgba(255, 245, 214, 0.82);
+      text-shadow: 0 1px 10px rgba(10, 12, 24, 0.7);
+    }
+    #play-again {
+      margin-top: 30px;
+      padding: 12px 30px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      color: #16182c;
+      background: linear-gradient(180deg, #fff5d6, #f5d79c);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(10, 12, 24, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #play-again:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(10, 12, 24, 0.55);
+    }
+    #play-again:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="ui">
+    <div id="hud">
+      <div id="feathers" aria-label="Feathers remaining"></div>
+      <div id="hud-right">
+        <span id="wave-label">1 / 10</span>
+        <span id="score-label">0</span>
+        <button id="mute-btn" type="button" aria-label="Toggle sound">Sound off</button>
+      </div>
+    </div>
+    <div id="chapter-banner">I. Late</div>
+    <div id="advice"></div>
+  </div>
+
+  <div id="title-overlay">
+    <h1>Murmuration</h1>
+    <div id="title-sub">Chapter I · Late</div>
+    <div id="title-prompt">Click to begin</div>
+  </div>
+
+  <div id="end-card">
+    <h2>The full game is coming to Mac.</h2>
+    <div id="end-stats"></div>
+    <button id="play-again" type="button">Play again</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
