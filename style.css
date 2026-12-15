@@ -526,3 +526,4 @@ kbd{font:600 .8em var(--hand);padding:1px 7px;margin-left:6px;border:2px solid c
   .hero .actions{grid-template-columns:1fr}
   .hero .cta,.hero .btn{width:100%;justify-content:center}
 }
+.menace{width:1.55em;height:.72em;margin-left:.25em;vertical-align:.35em;stroke-width:6;rotate:-6deg}
